@@ -31,6 +31,7 @@ const realMat = withTex(patch(new T.MeshStandardMaterial({ vertexColors: true, m
   }else{rgh=.55;c*=.94+.1*vn(q*3.);}
   c*=v_ly.z*vec3(1.045,.968,1.02);c*=1.-.2*uWet;rgh*=1.-.35*uWet;refl=(1.-rgh)*.3;
   if(l>=0&&l<6&&abs(rN.y)<.5){c*=1.+clamp(nTS.y*.5+nTS.x*.16,-.3,.3);c*=mix(.93,1.07,smoothstep(1.,8.,y));totalEmissiveRadiance+=c*vec3(.3,.265,.215)*(1.-uNight)*(1.-.5*uWet)*(1.-.75*smoothstep(0.,8.,y));}
+  else if(l<0&&abs(rN.y)<.5)totalEmissiveRadiance+=c*vec3(.24,.22,.19)*(1.-uNight)*(1.-.5*uWet);
   diffuseColor.rgb=c;}`));
 realMat.shadowSide = T.DoubleSide;
 const glassMat = patch(new T.MeshLambertMaterial({ color: '#fff' }), [['vec4', 'gq'], ['vec2', 'gk']], 'v_gq=gq;v_gk=gk;', `{

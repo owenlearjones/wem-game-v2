@@ -75,13 +75,13 @@ function route(x0, z0, x1, z1) {
 }
 
 // ---------- shared GLSL ----------
-const uni = { uNight: { value: 0 }, uTime: { value: 0 }, uWet: { value: 0 }, uSun: { value: new T.Vector3(0, 1, 0) }, uSunC: { value: new T.Color(1, 1, 1) }, uTop: { value: new T.Color() }, uHor: { value: new T.Color() }, uGlow: { value: new T.Color() }, uMist: { value: 0 }, uCld: { value: 0 }, uP: { value: new T.Vector3() }, uL: { value: Array.from({ length: 6 }, () => new T.Vector3(0, -999, 0)) } };
+const uni = { uNight: { value: 0 }, uTime: { value: 0 }, uWet: { value: 0 }, uSun: { value: new T.Vector3(0, 1, 0) }, uSunC: { value: new T.Color(1, 1, 1) }, uTop: { value: new T.Color() }, uHor: { value: new T.Color() }, uGlow: { value: new T.Color() }, uMist: { value: 0 }, uCld: { value: 0 }, uP: { value: new T.Vector3() }, uDet: { value: new T.Vector3(0, 0, 0) }, uL: { value: Array.from({ length: 6 }, () => new T.Vector3(0, -999, 0)) } };
 const NOISE = `
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 `;
 const SHOPGL = () => `const vec3 SHOPC[16]=vec3[16](${SHOP.map(h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; }).join(',')});`;
-const USED = `uniform float uNight,uTime,uWet,uMist,uCld;uniform vec3 uSun,uSunC,uTop,uHor,uGlow,uP;uniform vec3 uL[6];varying vec3 v_W,v_N;`;
+const USED = `uniform float uNight,uTime,uWet,uMist,uCld;uniform vec3 uSun,uSunC,uTop,uHor,uGlow,uP,uDet;uniform vec3 uL[6];varying vec3 v_W,v_N;`;
 const LIGHTS = `
 vec3 skyR(vec3 r){float y=max(r.y,0.);vec3 c=mix(uHor,uTop,pow(y,.5));if(r.y<0.)c*=.45;float s=max(dot(r,uSun),0.);return c+uGlow*pow(s,8.)*.5+uSunC*pow(s,500.)*7.;}
 `;
@@ -185,7 +185,7 @@ function offsetLine(p, o) { return p.map((b, i) => { const a = p[Math.max(0, i -
 // aW = metres along wall, metres up, wall length, wall height. aK = kind, hash, style
 // kinds: 0 blank, 1 windows, 2 shopfront, 3 cladding, 4 church, 5 garage door, 6 roof, 7 plain. styles: 0 brick, 1 render, 2 timber frame, 3 stone
 const wallMat = patch(new T.MeshLambertMaterial({ vertexColors: true }), [['vec4', 'aW'], ['vec3', 'aK']], 'v_aW=aW;v_aK=aK;', `{
-  float k=v_aK.x,hs=v_aK.y,zz=floor(v_aK.z+.5),fg=floor(zz/512.);zz-=fg*512.;float fl0=floor(zz/32.);zz-=fl0*32.;float wt=floor(zz/4.),st=zz-wt*4.;bool fQ=mod(fg,2.)>.5,fB=mod(floor(fg/2.),2.)>.5,noD=fg>3.5;vec2 p=v_aW.xy;float L=v_aW.z,H=v_aW.w;vec3 c=diffuseColor.rgb;float fw=max(fwidth(p.x),fwidth(p.y));float near=1.-smoothstep(.012,.06,fw);vec3 em=vec3(0.);
+  float k=v_aK.x,hs=v_aK.y,zz=floor(v_aK.z+.5);bool det=zz>4095.5;if(det)zz-=4096.;det=det&&distance(v_W.xz,uDet.xy)<uDet.z;float fg=floor(zz/512.);zz-=fg*512.;float fl0=floor(zz/32.);zz-=fl0*32.;float wt=floor(zz/4.),st=zz-wt*4.;bool fQ=mod(fg,2.)>.5,fB=mod(floor(fg/2.),2.)>.5,noD=fg>3.5;vec2 p=v_aW.xy;float L=v_aW.z,H=v_aW.w;vec3 c=diffuseColor.rgb;float fw=max(fwidth(p.x),fwidth(p.y));float near=1.-smoothstep(.012,.06,fw);vec3 em=vec3(0.);
   if(k<5.5&&k!=3.){
     if(st<.5){vec2 b=vec2(p.x/.235,p.y/.08);b.x+=.5*mod(floor(b.y),2.);vec2 f=fract(b);float m=step(.07,f.x)*step(.16,f.y);c*=.9+.16*vn(p*.8+hs*50.);c=mix(c,mix(c*1.25+.05,c*(.82+.36*h21(floor(b)+hs)),m),near);}
     else if(st<1.5)c*=.94+.08*vn(p*1.3+hs*40.);
@@ -200,12 +200,12 @@ const wallMat = patch(new T.MeshLambertMaterial({ vertexColors: true }), [['vec4
     float ns=fl0>.5?fl0:max(1.,floor(H/2.55+.05)),sh=H/ns,fl=floor(p.y/sh),y=p.y-fl*sh,nb=max(1.,floor(L/2.9)),bw=L/nb,b=floor(p.x/bw),x=p.x-(b+.5)*bw,hw=min(.62,bw*.32);float r=h21(vec2(b+hs*91.,fl+hs*37.));
     bool shop=k==2.&&fl<.5;bool door=!noD&&wt<5.5&&!shop&&fl<.5&&b==floor(hs*nb*.999);
     if(shop){}
-    else if(door){if(abs(x)<.62&&y<2.25)c=vec3(.82);if(abs(x)<.47&&y<2.08){float dq=floor(h21(vec2(hs,5.))*6.);c=dq<1.?vec3(.02,.022,.025):dq<2.?vec3(.03,.06,.12):dq<3.?vec3(.03,.09,.06):dq<4.?vec3(.25,.03,.03):dq<5.?vec3(.7):vec3(.16,.21,.24);c*=(abs(abs(x)-.22)<.15&&(abs(y-.5)<.28||abs(y-1.15)<.27))?.8:1.;if(y>1.5&&y<1.85&&abs(x)<.28)c=vec3(.2,.25,.28);}}
+    else if(door){if(det&&abs(x)<.47&&y<2.08)discard;if(abs(x)<.62&&y<2.25)c=vec3(.82);if(abs(x)<.47&&y<2.08){float dq=floor(h21(vec2(hs,5.))*6.);c=dq<1.?vec3(.02,.022,.025):dq<2.?vec3(.03,.06,.12):dq<3.?vec3(.03,.09,.06):dq<4.?vec3(.25,.03,.03):dq<5.?vec3(.7):vec3(.16,.21,.24);c*=(abs(abs(x)-.22)<.15&&(abs(y-.5)<.28||abs(y-1.15)<.27))?.8:1.;if(y>1.5&&y<1.85&&abs(x)<.28)c=vec3(.2,.25,.28);}}
     else{bool S=wt>.5&&wt<1.5,Q=wt>1.5&&wt<2.5,A=wt>3.5&&wt<4.5,O=wt>5.5&&wt<6.5,G=wt>6.5;float y0=S?.72:Q?.95:A?1.05:G?1.:.9,y1=min(S?2.3:Q?2.02:A?max(2.25,sh-1.05):G?2.7:2.12,sh-(S?.42:.3));hw=S?min(.5,bw*.3):Q?min(.52,bw*.3):A?min(.56,bw*.32):O?bw*.44:G?min(1.1,bw*.4):min(.72,bw*.32);
       float ix=hw-abs(x),top=A?y1+sqrt(max(0.,hw*hw-x*x)):y1,iy=min(y-y0,top-y);
       if(abs(x)<hw+.1&&y<y0&&y>y0-.1)c=vec3(.6,.57,.5);
       if(S&&abs(x)<hw+.13&&y>y1&&y<y1+.24)c=st<.5||st>2.5?vec3(.62,.56,.46):c*.96;else if(A&&y>y0&&length(vec2(x,max(0.,y-y1)))<hw+.17)c=mix(c,vec3(.6,.53,.42),.75);else if(st<.5&&abs(x)<hw+.12&&y>y1&&y<y1+.2+(Q?.06*(1.-x*x/(hw*hw)):0.))c*=.72;
-      if(ix>0.&&iy>0.){float bars=S?(abs(mod(x+hw,hw*2./3.)-hw/3.)>hw/3.-.013||abs(mod(y-y0,(y1-y0)/4.)-(y1-y0)/8.)>(y1-y0)/8.-.013?1.:0.):Q||A||G?(abs(mod(x+hw,hw*.5)-hw*.25)>hw*.25-.014||abs(mod(y-y0,.36)-.18)>.166?1.:0.):0.;bool fr=ix<.06||iy<.06||(!S&&abs(x)<.03)||(S&&abs(y-(y0+y1)*.5)<.03)||(wt<.5&&y>y1-.4&&y<y1-.35&&x>0.)||(O&&abs(mod(x+hw,hw)-hw*.5)<.03);
+      if(ix>0.&&iy>0.){if(det)discard;float bars=S?(abs(mod(x+hw,hw*2./3.)-hw/3.)>hw/3.-.013||abs(mod(y-y0,(y1-y0)/4.)-(y1-y0)/8.)>(y1-y0)/8.-.013?1.:0.):Q||A||G?(abs(mod(x+hw,hw*.5)-hw*.25)>hw*.25-.014||abs(mod(y-y0,.36)-.18)>.166?1.:0.):0.;bool fr=ix<.06||iy<.06||(!S&&abs(x)<.03)||(S&&abs(y-(y0+y1)*.5)<.03)||(wt<.5&&y>y1-.4&&y<y1-.35&&x>0.)||(O&&abs(mod(x+hw,hw)-hw*.5)<.03);
         if(fr)c=vec3(.86,.86,.83);else{float cur=O?0.:smoothstep(hw*.55,hw*.75,abs(x));c=mix(vec3(.05,.065,.085),vec3(.35,.44,.52),smoothstep(-.3,1.3,(y-y0)/1.2+x*.5)*.5);c=mix(c*.55,vec3(.5,.46,.42),cur*.55*step(.4,r));c*=mix(.4,1.,smoothstep(0.,.2,top-y))*mix(.6,1.,smoothstep(0.,.12,ix));c=mix(c,vec3(.72),bars*mix(.3,1.,near));refl=(1.15*(1.-.5*cur))*(1.-bars*near);em=mix(vec3(1.,.6,.24),vec3(1.,.82,.56),r)*step(.48,r)*uNight*(1.25-.75*cur)*(.75+.35*(y-y0));}}}
   }
   if(k<2.5&&em.r+refl<=0.){if(fQ&&H<90.&&min(p.x,L-p.x)<(mod(floor(p.y/.32),2.)<.5?.46:.28)&&step(.06,fract(p.y/.32))>.5)c=mix(c,vec3(.62,.56,.46),.8);
@@ -225,10 +225,13 @@ const wallMat = patch(new T.MeshLambertMaterial({ vertexColors: true }), [['vec4
   if(k<4.5&&em.r+refl<=0.){c*=mix(.66,1.,smoothstep(0.,1.3,p.y+.35*vn(p*1.7)));if(k!=3.)c*=mix(.72,1.,smoothstep(0.,.42,H-p.y));c*=.93+.14*vn(vec2(p.x*2.2,p.y*.25)+hs*20.);c*=1.-.14*uWet;}
   if(k==6.){float row=p.y/.32;float off=.5*mod(floor(row),2.);vec2 q=vec2(p.x/.28+off,row);c*=.86+.22*vn(p*.6+hs*30.);c=mix(c,c*(.8+.35*h21(floor(q)+hs))*mix(.7,1.,smoothstep(0.,.25,fract(row))),1.-smoothstep(.03,.12,fw));c=mix(c,c*vec3(.82,.92,.6),smoothstep(.5,.85,vn(p*1.3+hs*9.))*.7);if(H<90.&&H-p.y<.13)c=mix(c,vec3(.23,.12,.085),.7);c*=1.-.3*uWet;refl=.12+uWet*.4;}
   diffuseColor.rgb=c;totalEmissiveRadiance+=em;}`);
+const WALLS = []; let WINFO = {}; // walls with windows, for everywhere.js to add the real thing to
+const freed = g => { g.computeBoundingSphere(); for (const k in g.attributes) g.attributes[k].onUpload(function () { this.array = null; }); return g; }; // once the graphics chip has a shape, the copy in ordinary memory can go
 class Mesher {
   constructor(s = 220) { this.ch = new Map(); this.s = s; }
   at(x, z) { const k = Math.floor(x / this.s) + ',' + Math.floor(z / this.s); let c = this.ch.get(k); if (!c) this.ch.set(k, c = { p: [], n: [], c: [], w: [], k: [] }); return this.o = c; }
   tri(a, b, c, n, C, wa, wb, wc, L, H, k, hs, st) {
+    if (st > 4095 && wa[1] === 0 && wb[1] === 0) WALLS.push({ p: a, q: b, L, H, k, hs, st: st - 4096, C, ...WINFO });
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     if ((uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] < 0) { [b, c] = [c, b];[wb, wc] = [wc, wb]; }
     const o = this.o; for (const [q, w] of [[a, wa], [b, wb], [c, wc]]) { o.p.push(q[0], q[1], q[2]); o.n.push(n[0], n[1], n[2]); o.c.push(C.r, C.g, C.b); o.w.push(w[0], w[1], L, H); o.k.push(k, hs, st); }
@@ -237,7 +240,7 @@ class Mesher {
   wall(a, b, y0, y1, C, k, hs, st) { const dx = b[0] - a[0], dz = b[1] - a[1], L = hyp(dx, dz); if (L < .02) return; const H = y1 - y0; this.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [dz / L, 0, -dx / L], C, [[0, 0], [L, 0], [L, H], [0, H]], L, H, k, hs, st); }
   box(x, z, ang, hw, hd, y0, y1, C, k, hs, st, top) { const c = Math.cos(ang), s = Math.sin(ang), q = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([u, v]) => [x + u * c - v * s, z + u * s + v * c]); for (let i = 0; i < 4; i++) this.wall(q[i], q[(i + 1) % 4], y0, y1, C, k, hs, st); this.quad(...q.map(p => [p[0], y1, p[1]]), [0, 1, 0], top || C, [[0, 0], [1, 0], [1, 1], [0, 1]], 1, 1, 7, hs, 1); }
   strip(a, b, hw, y0, y1, C, k, hs, st) { const dx = b[0] - a[0], dz = b[1] - a[1], L = hyp(dx, dz); if (L < .1) return; this.at(a[0], a[1]); this.box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(dz, dx), L / 2, hw, y0, y1, C, k, hs, st); }
-  meshes(mat) { const g = new T.Group(); for (const o of this.ch.values()) { const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(o.p, 3)); b.setAttribute('normal', new T.Float32BufferAttribute(o.n, 3)); b.setAttribute('color', new T.Float32BufferAttribute(o.c, 3)); b.setAttribute('aW', new T.Float32BufferAttribute(o.w, 4)); b.setAttribute('aK', new T.Float32BufferAttribute(o.k, 3)); const m = new T.Mesh(b, mat); m.castShadow = m.receiveShadow = true; g.add(m); } return g; }
+  meshes(mat) { const g = new T.Group(); for (const [ck, o] of this.ch) { this.ch.delete(ck); const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(o.p, 3)); b.setAttribute('normal', new T.Float32BufferAttribute(o.n, 3)); b.setAttribute('color', new T.Float32BufferAttribute(o.c, 3)); b.setAttribute('aW', new T.Float32BufferAttribute(o.w, 4)); b.setAttribute('aK', new T.Float32BufferAttribute(o.k, 3)); freed(b); const m = new T.Mesh(b, mat); m.castShadow = m.receiveShadow = true; g.add(m); } return g; }
 }
 const BRICK = ['#93604e', '#9d6a55', '#875748', '#a67660', '#8f6555', '#9a6b5b', '#ab7f68'].map(col), RENDER = ['#e8e2d2', '#f0ede4', '#e6d9bd', '#dfd8cc', '#ead7c4'].map(col), TILE = ['#594740', '#66504a', '#4d4b4e', '#58565c', '#6e5348', '#4a474b'].map(col), CLAD = ['#8fa3a8', '#7d8f7f', '#a9aaa4', '#6f8796', '#b7b2a4'].map(col), STONE = col('#a88a76');
 const FASCIA = ['#dedcd5', '#2b2c2f'].map(col), pick = (a, h) => a[Math.floor(h * 997) % a.length];
@@ -251,7 +254,7 @@ const leafM = new Mesher(), hedgeTrees = [];
 function hedge(a, b, h, hw) { hedgeCards(a, b, h, hw); leafM.strip(a, b, hw, 0, h, pick([col('#3f6428'), col('#476c2b'), col('#38592a')], R()), 7, 0, 0); addSeg(solidG, a, b, { h, t: 'h', w: hw }); }
 function buildBarriers() {
   for (const [k, p] of W.h) { const q = dec(p); for (let i = 1; i < q.length; i++) { const a = q[i - 1], b = q[i]; if (k === 'tree_row') { const L = hyp(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < L; s += 8) hedgeTrees.push([lerp(a[0], b[0], s / L), lerp(a[1], b[1], s / L)]); } else for (const [a2, b2] of clearPath(a, b, k === 'hedge' ? .65 : .14)) barrier(k, a2, b2); } }
-  function barrier(k, a, b) { if (k === 'hedge') hedge(a, b, 1.5, .45); else if (k === 'wall') { M.strip(a, b, .14, 0, 1.35, BRICK[2], 0, .3, 0); addSeg(solidG, a, b, { h: 1.35, t: 'w', w: .14 }); } else { M.strip(a, b, .04, 0, 1.25, col('#7a5f42'), 7, .3, 1); addSeg(solidG, a, b, { h: 1.25, t: 'f', w: .05 }); } }
+  function barrier(k, a, b) { if (k === 'hedge') hedge(a, b, 1.5, .45); else if (k === 'wall') { { const old = hyp(a[0] + 86, a[1] - 78) < 62; M.strip(a, b, old ? .2 : .14, 0, old ? .95 : 1.35, old ? col('#7f7663') : BRICK[2], 0, .3, old ? 3 : 0); } addSeg(solidG, a, b, { h: 1.35, t: 'w', w: .14 }); } else { M.strip(a, b, .04, 0, 1.25, col('#7a5f42'), 7, .3, 1); addSeg(solidG, a, b, { h: 1.25, t: 'f', w: .05 }); } }
   const seen = new Set();
   for (const a of areas) if ((a.k === 'meadow' || a.k === 'farmland') && Math.abs(ringArea(a.r)) > 5000) for (let i = 0; i < a.r.length; i++) { // field boundaries
     const p = a.r[i], q = a.r[(i + 1) % a.r.length], L = hyp(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(L / 7)); if (L < 1.5) continue;
