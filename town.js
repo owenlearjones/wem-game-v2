@@ -112,7 +112,7 @@ const FACTS = {
   '408': {lv:2,flat:1,st:1,c:'#46332c',wt:6,H:6.4},
   '409': {lv:2,st:0,c:'#a4503a',wt:1,H:8.2,pit:0.8,sl:0,rc:'#5b463c',bd:1,ch:0,rg:[[-311.2,8.6,-325.4,30,7.4,0.5,8.2],[-307.8,13.2,-324.6,2.6,2.9,1,8.2],[-317.85,29.85,-331,21.5,2.9,1,8.2]]},
   '417': {lv:1,st:1,c:'#eceae3',H:4.6,wt:6},
-  '418': {lv:2,st:0,sl:1,hip:0,wt:4,fr:'Chapel Street',c:'#8e4a36',fst:3,H:6.8,pit:0.95,rd:1,por:1,ch:0,nosign:1},
+  '418': {lv:2,st:0,sl:1,hip:0,wt:4,fr:'Chapel Street',c:'#8e4a36',fst:3,H:6.8,pit:0.95,rd:1,por:1,ch:0,nosign:1,rg:[[-1.2,78.2,14.7,75.2,7.1,.95,6.8,0,0,.4,1.1,.6],[-6,78.6,-1.2,77.7,2.4,.95,5.6,0,0,.4,.6,.9]]},
   '419': {lv:2,st:0,c:'#eceae3',sl:0,hip:0,wt:1,fr:'Chapel Street',sd:2,H:5},
   '421': {fr:'Chapel Street',lv:2,st:1,c:'#eceae3',wt:1,H:6.4},
   '424': {lv:3,st:0,sl:1,hip:0,wt:1,bd:1,fr:'High Street',sf:[1,1],H:8.8},
@@ -145,7 +145,7 @@ const FACTS = {
   '619': {lv:1,st:1,c:'#3c2e28',rc:'#66746a',wt:6,H:2.6,pit:0.35,ch:0},
   '630': {lv:2,st:0,c:'#b5553a',sl:1,hip:1,wt:1,H:6.2,q:1,por:1},
   '638': {lv:1,st:0,c:'#a8432f',rc:'#77614c',wt:6,H:2.6,pit:0.5,hip:1,ch:0},
-  '845': {lv:2,st:1,sl:1,hip:1,wt:1,bd:1},
+  '845': {lv:2,H:6,st:0,c:'#a8442f',sl:1,hip:1,wt:1,por:1},
   '853': {lv:2,st:1,sl:1,hip:1,wt:1,por:1,bd:1},
   '880': {lv:2,st:0,sl:1,hip:1,wt:1,por:1},
   '898': {lv:2,st:1,sl:1,hip:0,wt:2,fr:'Chapel Street',c:'#e6e2d6',H:4.8},
@@ -239,6 +239,9 @@ const FACTS = {
   '2844': {bay:1,nosign:1},
   '2851': {lv:1,st:2,sl:0,wt:2,H:2.9,dm:2},
   '2906': {lv:1,st:0,c:'#8f4d3b',rc:'#7f8386',wt:6,H:4.6,pit:0.3,ch:0},
+  '2391': {lv:1,st:0,c:'#a2583c',rc:'#8d8f90',wt:6,ch:0},
+  '3275': {lv:2,st:1,c:'#e9e6de',rc:'#94483a',wt:0,ch:2},
+  '1361': {lv:2,st:1,c:'#e9e6de',rc:'#94483a',wt:0,ch:2},
   '3010': {shed:1,c:'#7f8b8e',H:5},
   '3086': {lv:2,st:0,c:'#a2432f',sf:[5],wt:1,fg:1,gs:2},
   '3087': {lv:2,st:0,c:'#a2432f',sf:[9],wt:1,dm:1},
@@ -252,12 +255,29 @@ const OLD = /^(High|Noble|Chapel|Aston|New|Mill|Leek|Market|Crown|Barnard) Stree
 // v Victorian or Edwardian (sashes, chimneys), g share with a front gable, gs its style, t share rendered, bd brick bands, w only west of this, ch chimneys
 const COUNCIL = { c: ['#a85a46', '#a05241'], r: ['#5c4840', '#544540'], ch: 1, t: 0 }, NEW1 = { c: ['#b2583a', '#a94c34', '#b9683f'], r: ['#4f5257', '#66504a'], ch: 0, t: .14, g: .4 }, BUNG = { c: ['#a9735a', '#b08a68'], r: ['#6b5649', '#5f4d44'], b: 1, g: .5, ch: 0, t: 0 };
 const TERR = { c: ['#a03f2d', '#96432f'], v: 1, sl: 1, wt: 1, ch: 2, t: .06, bow: 1 };
+// No photograph of these: the age of the houses is judged from the slope of their roofs and how many have chimneys, both measured from the air
+const S50 = { c: ['#9f5540', '#a4604a'], r: ['#5c4840', '#5a453b'], t: .15 }, S65 = { c: ['#a9735a', '#b08a68', '#a06a52'], r: ['#6b5649', '#5f4d44'], t: 0 }, S80 = { c: ['#a2543e', '#a8604a', '#96503d'], r: ['#5c4840', '#4f4541', '#66504a'], t: .06 };
 const STREETS = { 'The Grove': COUNCIL, 'Lowe Hill Gardens': COUNCIL, 'Lowe Hill Road': COUNCIL, 'Cordwell Park': COUNCIL, 'Aston Road': COUNCIL, 'Eckford Park': { ...COUNCIL, c: ['#a95a43', '#a05241'], b: .3 },
   'Pyms Road': { ...BUNG, w: -250 }, 'Bailey Close': BUNG, 'Hawkstone Drive': BUNG, 'Barnfield Avenue': BUNG, 'Lacon Drive': BUNG, 'Wemsbrook Drive': { ...BUNG, c: ['#a4644a', '#b08a68'] }, 'Foxleigh Drive': { ...BUNG, c: ['#a4573f'], g: 1 }, 'Foxleigh Grove': { ...BUNG, c: ['#a4573f'], b: .7 }, 'Trentham Road': { ...BUNG, c: ['#93503d', '#9d5a44'], b: .8, r: ['#55453e'] }, 'Hazlitt Place': { ...BUNG, c: ['#a2543e', '#ded8c8'], b: .75 },
   'Bowens Field': { c: ['#a3442f'], r: ['#6b5548'], H: 3.5, d: 1, ch: 1, t: 0 }, 'Crabtree Lane': { c: ['#8f5444'], r: ['#4f4541'], ch: 1, t: 0, g: 0 }, 'Trentham Close': { c: ['#a4503a'], r: ['#6b5548'], ch: 0, t: 0 }, 'The Paddock': { c: ['#a8452f'], r: ['#6b5548'], ch: 0, t: 0, g: .3 }, 'Sycamore Drive': { c: ['#b03a26'], r: ['#66483d'], ch: 1, t: 0 },
   'Fismes Way': { c: ['#8f4d3d'], r: ['#4f423d'], ch: 1, t: 0, g: 1, gs: 2 }, 'Fimes Way': { c: ['#8f4d3d'], r: ['#4f423d'], ch: 1, t: 0, g: 1, gs: 2 }, 'Bazeley Way': { c: ['#94412f'], r: ['#4d4441'], ch: 1, t: 0 }, 'Fothergill Way': { c: ['#a8553c'], r: ['#5c4840'], ch: 0, t: 0 }, 'Orchard Way': { c: ['#a4503a'], r: ['#58565c'], ch: 0, t: 0, g: .3 },
-  'Oakley Meadow': NEW1, 'Isherwoods Way': { ...NEW1, t: .3 }, 'Willmott Meadow': NEW1,
-  'Mill Street': TERR, 'Tilley Terrace': TERR, 'Station Road': { ...TERR, bd: 1, t: .12 }, 'New Street': TERR, 'Wemsbrook Road': TERR, 'Aston Street': { c: ['#96482f', '#92503c'], v: 1, wt: 2, ch: 2, t: .1 }, 'Barnard Street': { c: ['#a04630'], v: 1, wt: 2, ch: 1, t: 0 } };
+  'Oakley Meadow': { ...NEW1, c: ['#b2583a', '#a94c34', '#b5804f'], r: ['#5a4a42', '#4f5257'] }, 'Isherwoods Way': { ...NEW1, t: .3 }, 'Willmott Meadow': NEW1,
+  'Mill Street': TERR, 'Tilley Terrace': { ...TERR, c: ['#a8452f', '#9c4230'], t: 0, rc: 0 }, 'Station Road': { ...TERR, bd: 1, t: .12 }, 'New Street': TERR, 'Wemsbrook Road': TERR, 'Aston Street': { c: ['#96482f', '#92503c'], v: 1, wt: 2, ch: 2, t: .1 }, 'Barnard Street': { c: ['#a04630'], v: 1, wt: 2, ch: 1, t: 0 } ,
+  'Arden Close': { ...S80, ch: 1 }, 'Ash Grove': { ...COUNCIL, ch: 0 }, 'Aston Court': { ...NEW1, ch: 1 }, 'Bankhouse Lane': { ...S50, ch: 1 },
+  'Barleyfields': { ...S80, ch: 0 }, 'Bellstone Terrace': { ...COUNCIL, ch: 1 }, 'Blakes Meadow': { ...S80, ch: 0 }, 'Brook Drive': { ...S65, ch: 0 },
+  'Butler Road': { ...S65, ch: 0 }, 'Castle Court': { ...NEW1, ch: 0 }, 'Cedar Close': { ...S80, ch: 1 }, 'Cedar Grove': { ...S50, ch: 1 },
+  'Chapel Lane': { ...S80, ch: 1 }, 'Cherry Close': { ...S80, ch: 1 }, 'Churchill Drive': { ...S65, ch: 0 }, 'Creamore Corner': { ...COUNCIL, ch: 1 },
+  'Davies Drive': { ...S65, ch: 0 }, 'Dickins Meadow': { ...NEW1, ch: 1 }, 'Ellesmere Road': { ...COUNCIL, ch: 1 }, 'Fir Tree Lane': { ...S50, ch: 1 },
+  'Foxleigh Close': { ...S80, ch: 1 }, 'Foxleigh Crescent': { ...S80, ch: 0 }, 'Garbett Close': { ...S80, ch: 0 }, 'Greenacres': { ...S80, ch: 0 },
+  'Grove End Court': { ...NEW1, ch: 0 }, 'Guttery Close': { ...NEW1, ch: 0 }, 'Harris Croft': { ...NEW1, ch: 1 }, 'Kynaston Drive': { ...S80, ch: 0 },
+  'Landona Cottages': { ...COUNCIL, ch: 1 }, 'Love Lane': { ...S50, ch: 1 }, 'Marlcroft': { ...S50, ch: 1 }, 'Marne Close': { ...S80, ch: 0 },
+  'Maypole Court': { ...NEW1, ch: 1 }, 'Meadow Close': { ...S65, ch: 0 }, 'Meadow View Court': { ...NEW1, ch: 1 }, 'Oak Avenue': { ...COUNCIL, ch: 0 },
+  'Pantulf Road': { ...S80, ch: 0 }, 'Prince William Court': { ...S65, ch: 0 }, 'Queensway': { ...COUNCIL, ch: 0 }, 'Ranford Way': { ...S80, ch: 0 },
+  'Roden Grove': { ...S50, ch: 1 }, 'Rosemarie Court': { ...S80, ch: 1 }, 'Round Meadow': { ...NEW1, ch: 0 }, 'Shrubbery Gardens': { ...NEW1, ch: 1 },
+  'Sisters Field': { ...NEW1, ch: 1 }, 'Somerset Way': { ...S65, ch: 1 }, 'Soulton Crescent': { ...S65, ch: 0 }, 'Soulton Road': { ...S50, ch: 1 },
+  'Stall Meadow': { ...S80, ch: 0 }, 'Summerfield Road': { ...COUNCIL, ch: 1 }, 'Sungrove': { ...S80, ch: 1 }, 'Swain Close': { ...NEW1, ch: 1 },
+  'Tannery Court': { ...NEW1, ch: 0 }, 'The Plantation': { ...S50, ch: 1 }, 'Three Gates': { ...S65, ch: 0 }, 'Tilley Road': { ...S50, ch: 1 },
+  'Wellgate': { ...S80, ch: 1 }, 'Westlands': { ...S50, ch: 0 }, 'Whitchurch Road': { ...S50, ch: 1 }, 'Windmill Meadow': { ...NEW1, ch: 1 } };
 const strHash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973; return h / 9973; };
 const enc = (st, wt = 0, fl = 0, fg = 0) => st + 4 * wt + 32 * fl + 512 * fg; // packs the wall style for the shader
 
@@ -293,6 +313,15 @@ function layRoof(r, B, H, RC, hs) {
     for (let k = 0; k < B.length && L.length; k++) if (k !== i) for (const q of B[k].P) { const e = k < i ? 1e-3 : -1e-3; L = cutOut(L, [[q[0] - pl[0], q[1] - pl[1], q[2] - pl[2] + e], ...B[k].D, ...B[k].P.filter(m => m !== q).map(m => [m[0] - q[0], m[1] - q[1], m[2] - q[2]])]); if (!L.length) break; }
     for (const p of L) tileFace(p, pl, H, RC, hs); }
   let U = tris; for (const b of B) U = cutOut(U, b.D); for (const p of U) if (pArea(p) > .05) tileFace(p, [0, 0, H], H, col('#6f6e70'), hs);
+}
+
+// where a tall roof stands over a lower one, the piece of wall between them
+function innerWalls(B, r, C, st, hs, H) {
+  if (B.length < 2) return; B.forEach((q, i) => { const O = B.filter((_, j) => j !== i), px = -q.dz, pz = q.dx, at = (l, u) => [q.x0 + q.dx * l + px * u, q.z0 + q.dz * l + pz * u];
+    const F4 = [[at(0, -q.w), at(0, q.w), -q.dx, -q.dz], [at(q.L, -q.w), at(q.L, q.w), q.dx, q.dz], [at(0, q.w), at(q.L, q.w), px, pz], [at(0, -q.w), at(q.L, -q.w), -px, -pz]];
+    for (let [a, z, nx, nz] of F4) { const L = hyp(z[0] - a[0], z[1] - a[1]); if (L < .5) continue; if ((z[1] - a[1]) * nx - (z[0] - a[0]) * nz < 0) [a, z] = [z, a]; const n = 2 * Math.max(1, Math.round(L / 1.6)), S = [];
+      for (let j = 0; j <= n; j++) { const t = clamp(j / n, .02, .98), x = lerp(a[0], z[0], t), y = lerp(a[1], z[1], t), X = x + nx * .12, Z = y + nz * .12; let hi = 1e9; for (const p of q.P) hi = Math.min(hi, at3(p, x - nx * .02, y - nz * .02)); const all = roofAt(O, x - nx * .1, y - nz * .1), lo = roofAt(O, X, Z), ok = inPoly(r, X, Z) && !(all && all[0] > hi + .05); S.push([lerp(a[0], z[0], j / n), lerp(a[1], z[1], j / n), hi, ok ? Math.min(hi, lo ? lo[0] : H) : hi]); }
+      for (let j = 1; j <= n; j++) { const u = S[j - 1], v = S[j]; if (u[2] - u[3] < .12 && v[2] - v[3] < .12) continue; const s0 = (j - 1) / n * L, s1 = j / n * L; M.quad([u[0], u[3], u[1]], [v[0], v[3], v[1]], [v[0], v[2], v[1]], [u[0], u[2], u[1]], [nx, 0, nz], C, [[s0, u[3]], [s1, v[3]], [s1, v[2]], [s0, u[2]]], L, 99, 0, hs, enc(st)); } } });
 }
 
 // ---------- which way the ridges run ----------
@@ -430,7 +459,9 @@ function raise(b, { r, F, id }, ghs, part) {
   let k = b.k; if (F.bun) k = 1; if (F.shed || (!known && b.k === 7 && A > 450 && hyp(b.x, b.z) > 700)) k = 3; if (F.sf) k = 2; else if (known && !F.church && (k === 2 || k === 7 || k === 5 || k === 4)) k = 0; let lv = F.lv || b.lv, H, pit = F.pit || .78, wk = 1, st = F.st, wt = F.wt, sl = F.sl;
   if (k === 1) { lv = 1; H = 2.75; } else if (k === 3) { lv = 1; H = 4.8 + hs * 1.8; pit = .2; wk = 3; } else if (k === 5) { lv = 1; H = 2.3; wk = 5; pit = .4; } else if (k === 6) { lv = lv || (A > 700 ? 1 : 2); H = lv === 1 ? 4 : lv * 3.1; pit = .32; } else if (k === 4) { lv = 1; H = A > 300 ? 6.6 : 4.8; pit = 1; } else { lv = lv || (k === 7 && (A > 260 || (!centre && hs < .3) || A < 45) ? 1 : 2); H = lv === 1 ? 2.9 : k === 2 ? lv * 2.95 : old ? lv * 2.7 : lv * 2.55; }
   if (known) { wk = F.shed ? 3 : 1; H = F.H || H; if (F.pit === undefined && b.k !== 3) pit = .78; if (!F.H && lv > 1) H = lv * (lv > 2 ? 2.9 : F.sf ? 2.95 : 2.75); }
-  if (F.eave) { H = F.eave; lv = 1; }
+  const ft = !OFF && !part && !SEC[id] && !F.own && !F.rg && !F.box && !F.church && !F.coop && !F.hall && !F.rd && !F.flat && !F.arc && k !== 4 && FITR[b.i] && !(F.H && !S && Math.abs(FITR[b.i][6] / 20 - F.H) > 1.6) && !(b.lv > 1 && FITR[b.i][6] / 20 + FITR[b.i][5] * FITR[b.i][4] / 1000 < b.lv * 2.4) && !(F.hip === 1 && !FITR[b.i][7] && !S) && FITR[b.i]; // the real thing, measured from the air
+  if (F.eave && !ft) { H = F.eave; lv = 1; }
+  if (ft) { const rg = []; for (let i = 0; i < ft.length; i += 8) { const q = ft.slice(i, i + 8); const L = hyp(q[2] - q[0], q[3] - q[1]) || 1, ux = (q[2] - q[0]) / L * .8, uz = (q[3] - q[1]) / L * .8; rg.push([q[0] / 10, q[1] / 10, q[2] / 10, q[3] / 10, q[4] / 10, q[5] / 100, q[6] / 20, q[7] & 1, q[7] >> 1, .4, inPoly(r, q[0] / 10 - ux, q[1] / 10 - uz) ? .15 : .6, inPoly(r, q[2] / 10 + ux, q[3] / 10 + uz) ? .15 : .6]); } const lo = k === 5 ? 1.9 : A > 40 ? 2.35 : 2.1; for (const q of rg) if (q[6] < lo) { const top = q[6] + q[5] * q[4]; q[6] = lo; q[5] = Math.max(.03, (top - lo) / q[4]); } H = rg[0][6]; pit = rg[0][5]; F = { ...F, rg, hip: 0, fg: S ? 0 : F.fg, pit, H: F.H && H }; if (k === 1 && H > 3.7) k = 0; if (k === 1 || k === 5) lv = 1; else if (k !== 3 && !F.lv) { lv = H < 3.5 ? 1 : H < 6.4 ? 2 : H < 9 ? 3 : 4; if (k === 6 && b.A > 700) lv = 1; } }
   if (st === undefined) st = k === 3 ? 1 : k === 4 ? 0 : (old ? ghs < .76 : ghs < .86) ? 0 : 1; if (hyp(b.x + 570, b.z - 1040) < 280 && (b.k === 0 || b.k === 7) && hs < .5) st = 2; // Tilley's timber frames
   if (wt === undefined) wt = k === 4 ? 4 : k === 6 ? 6 : old && k !== 3 ? (ghs < .6 ? 1 : 2) : 0; if (sl === undefined) sl = old ? ghs * 3 % 1 < .55 ? 1 : 0 : 0;
   const C = F.c ? (st === 0 ? soft(F.c) : col(F.c)) : st === 3 ? STONE : wk === 3 ? pick(CLAD, hs) : st === 0 ? (old ? pick(WARM, ghs) : pick(BRICK, (sh + (ghs > .7 ? .3 : 0)) % 1)).clone().multiplyScalar(.95 + hs * .1) : st === 2 ? RENDER[1] : pick(RENDER, ghs), RC = F.rc ? col(F.rc) : k === 3 ? col('#8d9094') : F.flat ? col('#77767a') : sl ? pick(SLATE, ghs * 3.1 % 1) : old ? pick(CLAY, ghs * 7.3 % 1) : pick(TILE, (sh * 5 + ghs * .4) % 1);
@@ -441,7 +472,7 @@ function raise(b, { r, F, id }, ghs, part) {
   let front = null; for (const e of E) if (!e.party && e.f > .62) { const mx = (e.p[0] + e.q[0]) / 2, mz = (e.p[1] + e.q[1]) / 2, sc = e.L * e.f + (mx * fx + mz * fz) * 1.2; if (!front || sc > front.sc) { front = e; e.sc = sc; } } b.front = front; b.part = part; b.F = F; EDGES[id] = { e: front || E[0], b, H, E };
   const main = e => e === front || (front && e.f > .62 && e.L > 2.2 && !e.party && Math.abs(((e.p[0] + e.q[0]) - (front.p[0] + front.q[0])) * fx + ((e.p[1] + e.q[1]) - (front.p[1] + front.q[1])) * fz) < 5);
   // the roof
-  const simple = r.length === 4 && !F.flat && !F.coop && !F.hall && !F.rd && k !== 3 && k !== 6; let B = null, ends = [], loft = null, ridgeA = 0;
+  const simple = r.length === 4 && !ft && !F.flat && !F.coop && !F.hall && !F.rd && k !== 3 && k !== 6; let B = null, ends = [], loft = null, ridgeA = 0;
   if (!F.flat && simple) { let g = E[0].L <= E[1].L ? 0 : 1; const pt = j => (E[j].party ? E[j].L : 0) + (E[j + 2].party ? E[j + 2].L : 0), l0 = E[0].L + E[2].L, l1 = E[1].L + E[3].L, rat = Math.max(l0, l1) / Math.min(l0, l1); if (E.length === 4) { if (Math.abs(pt(0) - pt(1)) > 1) g = pt(0) > pt(1) ? 0 : 1; else if (front && (F.fr || rat < 1.15)) g = E.indexOf(front) % 2 ? 0 : 1; const span = (E[g].L + E[g + 2].L) / 2; if (span < 11.5 || b.k === 4) loft = g; } }
   if (loft !== null) {
     const g = loft, e0 = E[g], e1 = E[(g + 1) % 4], e2 = E[g + 2], e3 = E[(g + 3) % 4], w = (e0.L + e2.L) / 4, rh = Math.min(w * pit, b.k === 4 ? 9 : 4.3), sp = rh / w, m0 = [(e0.p[0] + e0.q[0]) / 2, (e0.p[1] + e0.q[1]) / 2], m1 = [(e2.p[0] + e2.q[0]) / 2, (e2.p[1] + e2.q[1]) / 2], RL = hyp(m1[0] - m0[0], m1[1] - m0[1]), d = [(m1[0] - m0[0]) / RL, (m1[1] - m0[1]) / RL], ho = F.hip && k !== 5, h0 = ho && !e0.party ? Math.min(w * .9, RL / 2 - .1) : 0, h1 = ho && !e2.party ? Math.min(w * .9, RL / 2 - .1) : 0, ov = k === 5 ? .12 : .26, v0 = h0 ? ov : e0.party ? 0 : .1, v1 = h1 ? ov : e2.party ? 0 : .1, sr = hyp(w + ov, rh + ov * sp);
@@ -451,7 +482,7 @@ function raise(b, { r, F, id }, ghs, part) {
     for (const [e, R9, j, h] of [[e0, R0, 0, h0], [e2, R1, 1, h1]]) { const a = Vs[0][j], z = Vs[1][j]; if (h) M.tri(a, z, R9, [e.nx * rh / nm, w / nm, e.nz * rh / nm], RC, [0, 0], [2 * w, 0], [w, sr], RL, sr, 6, hs, 0); else if (!e.party) for (const v of [a, z]) { const nn = [e.nx, 0, e.nz]; DT.at(v[0], v[2]); DT.quad([v[0], v[1] - .15, v[2]], [R9[0], R9[1] - .15, R9[2]], R9, v, nn, sl || old ? FASCIA[1] : FASCIA[hs * 10 & 1], [[0, 0], [1, 0], [1, 1], [0, 1]], 1, 1, 7, 0, 1); } }
     e0.top = h0 ? null : rh; e2.top = h1 ? null : rh; ends = [[R0, h0 ? 0 : 1, e0.party], [R1, h1 ? 0 : -1, e2.party]]; ridgeA = Math.atan2(d[1], d[0]);
   } else if (!F.flat) {
-    B = ranges(b, r, F, H, pit, E); if (F.box) for (const [x0, z0, x1, z1, w, p, HH] of F.box) B.unshift(range(x0, z0, x1, z1, w, p, HH || H, 0, 0, .3, .3, .02)); EDGES[id].B = B; const g = grow(r, E.length === r.length ? E.map(e => e.party ? 0 : k === 3 ? .12 : .26) : r.map(() => 0)); layRoof(g, B, H, RC, hs);
+    B = ranges(b, r, F, H, pit, E); if (F.box) for (const [x0, z0, x1, z1, w, p, HH] of F.box) B.unshift(range(x0, z0, x1, z1, w, p, HH || H, 0, 0, .3, .3, .02)); EDGES[id].B = B; const g = grow(r, E.length === r.length ? E.map(e => e.party ? 0 : k === 3 ? .12 : .26) : r.map(() => 0)); layRoof(g, B, H, RC, hs); if (!OFF && k !== 5) innerWalls(B, r, C, st, hs, H);
     for (let i = 0; i < g.length; i++) if (!E[i] || !E[i].party) { const a = g[i], z = g[(i + 1) % g.length]; if (hyp(z[0] - a[0], z[1] - a[1]) < .3) continue; for (const [t0, y0, t1, y1] of profile(B, a, z, H)) gutter([lerp(a[0], z[0], t0), lerp(a[1], z[1], t0)], [lerp(a[0], z[0], t1), lerp(a[1], z[1], t1)], y0, y1, k === 3 ? RC : sl || old ? FASCIA[1] : FASCIA[hs * 10 & 1]); }
     const m = B[F.box ? F.box.length : 0], e = (l) => [m.x0 + m.dx * l, m.top, m.z0 + m.dz * l]; ends = [[e(m.hip0 ? m.w : 0), m.hip0 ? 0 : 1, 0], [e(m.hip1 ? m.L - m.w : m.L), m.hip1 ? 0 : -1, 0]]; ridgeA = Math.atan2(m.dz, m.dx);
   } else { const y = H - (F.par ? .5 : 0); gRoof(r, y, col('#77767a')); if (!F.par) for (const e of E) if (!e.party) gutter([e.p[0] + e.nx * .06, e.p[1] + e.nz * .06], [e.q[0] + e.nx * .06, e.q[1] + e.nz * .06], H + .08, H + .08, col('#d9d9d4'), .3); }
@@ -461,18 +492,23 @@ function raise(b, { r, F, id }, ghs, part) {
     const { p, q, L, nx, nz } = e, isF = main(e), h2 = isF && known ? .5 : (hs * 13.7 + e.i * .317) % 1; let kk = wk; const sw = isF && F.fst !== undefined ? F.fst : !isF && F.sd !== undefined && (e.top || !e.party) && Math.abs(e.f) < .6 ? F.sd : st, cc = sw === 2 && st !== 2 ? RENDER[1] : sw === 3 && st !== 3 ? col('#b9a488') : C, fl = known || lv > 1 ? lv : 0;
     if (e.party) kk = k === 2 && isF ? 2 : 0; else if (k === 2) kk = isF && L > 2.4 ? 2 : Math.abs(e.f) > .5 || L > 7 ? 1 : 0; else if (wk === 1) kk = Math.abs(e.f) > .55 || !nr || L > 9 ? 1 : 0; else if (wk === 5) kk = e.f > .6 && L > 2 ? 5 : 0; if (k === 4) kk = 4; if (wt === 5) kk = 0;
     let base = H, prof = null; if (B) { prof = profile(B, p, q, H, -nx * .04, -nz * .04); base = Math.min(H, ...prof.map(s => Math.min(s[1], s[3]))); if (base < 1.9) base = 1.9; }
+    // where a tall part meets a low one the wall is built in lengths, each with its own height and windows
+    let parts = null, dp = null; if (ft && prof && !e.party && L > 3) { const cut = [0]; for (let i = 1; i < prof.length; i++) if (Math.abs(prof[i][1] - prof[i - 1][3]) > .9) { const t = prof[i][0]; if ((t - cut[cut.length - 1]) * L > 1.3 && (1 - t) * L > 1.3) cut.push(t); }
+      if (cut.length > 1) { cut.push(1); parts = []; for (let i = 1; i < cut.length; i++) { const a = cut[i - 1], z = cut[i]; let lo = H + 9; for (const [t0, y0, t1, y1] of prof) { const u = Math.max(a, t0), v = Math.min(z, t1); if (v - u > 1e-3) { const y = t => y0 + (y1 - y0) * (t - t0) / (t1 - t0); lo = Math.min(lo, y(u), y(v)); } } parts.push({ a, z, h: Math.max(1.9, Math.min(H, lo)), l: (z - a) * L }); } dp = parts.reduce((m, q) => q.l + q.h > m.l + m.h ? q : m); base = Math.min(...parts.map(q => q.h)); } }
     const f2 = base < H - .4 ? Math.max(1, Math.floor(base / 2.5)) : fl, sty = enc(sw, wt, f2, fgs + ((isF || k === 2) && !F.arc ? 0 : 4));
     WINFO = { front: isF, door: e === front, gable: !!e.top, old, sl, sw, wt, id, hb: hs, b, f: e.f, big: k > 2 && k !== 7 }; const DET = wt === 5 || k === 3 || k === 4 ? 0 : 4096;
-    if (kk === 2) { M.wall(p, q, 0, base, cc, 2, h2, enc(sw, wt, f2, fgs) + DET); if (!F.own) shopRow(e, b, hs, base, ghs); }
+    if (parts) { const pt = t => [lerp(p[0], q[0], t), lerp(p[1], q[1], t)], sh = kk === 2 ? 1 : kk; for (const w of parts) { WINFO = { ...WINFO, door: e === front && w === dp, gable: false }; M.wall(pt(w.a), pt(w.z), 0, w.h, cc, sh, h2, enc(sw, wt, w.h < H - .4 ? Math.max(1, Math.floor(w.h / 2.4)) : fl, fgs + (w === dp && (isF || k === 2) && !F.arc ? 0 : 4)) + (sh === 1 ? DET : 0));
+        for (const [t0, y0, t1, y1] of prof) { const u = Math.max(w.a, t0), v = Math.min(w.z, t1); if (v - u < 1e-3) continue; const y = t => y0 + (y1 - y0) * (t - t0) / (t1 - t0), yu = y(u), yv = y(v), A1 = pt(u), Z1 = pt(v); if (yu > w.h + .02 || yv > w.h + .02) M.quad([A1[0], w.h, A1[1]], [Z1[0], w.h, Z1[1]], [Z1[0], Math.max(w.h, yv), Z1[1]], [A1[0], Math.max(w.h, yu), A1[1]], [nx, 0, nz], cc, [[u * L, w.h], [v * L, w.h], [v * L, yv], [u * L, yu]], L, 99, 0, h2, enc(sw, wt)); } } }
+    else if (kk === 2) { M.wall(p, q, 0, base, cc, 2, h2, enc(sw, wt, f2, fgs) + DET); if (!F.own) shopRow(e, b, hs, base, ghs); }
     else M.wall(p, q, 0, base, cc, kk, h2, sty + (kk === 1 ? DET : 0));
     if (e.top) { const w = [[0, H], [L, H], [L / 2, H + e.top]]; M.tri([p[0], H, p[1]], [q[0], H, q[1]], [(p[0] + q[0]) / 2, H + e.top, (p[1] + q[1]) / 2], [nx, 0, nz], cc, ...w, L, 99, 0, h2, enc(sw, wt)); }
-    if (prof) for (const [t0, y0, t1, y1] of prof) if (y0 > base + .02 || y1 > base + .02) { const a = [lerp(p[0], q[0], t0), lerp(p[1], q[1], t0)], z = [lerp(p[0], q[0], t1), lerp(p[1], q[1], t1)]; M.quad([a[0], base, a[1]], [z[0], base, z[1]], [z[0], Math.max(base, y1), z[1]], [a[0], Math.max(base, y0), a[1]], [nx, 0, nz], cc, [[t0 * L, base], [t1 * L, base], [t1 * L, y1], [t0 * L, y0]], L, 99, 0, h2, enc(sw, wt)); }
+    if (prof && !parts) for (const [t0, y0, t1, y1] of prof) if (y0 > base + .02 || y1 > base + .02) { const a = [lerp(p[0], q[0], t0), lerp(p[1], q[1], t0)], z = [lerp(p[0], q[0], t1), lerp(p[1], q[1], t1)]; M.quad([a[0], base, a[1]], [z[0], base, z[1]], [z[0], Math.max(base, y1), z[1]], [a[0], Math.max(base, y0), a[1]], [nx, 0, nz], cc, [[t0 * L, base], [t1 * L, base], [t1 * L, y1], [t0 * L, y0]], L, 99, 0, h2, enc(sw, wt)); }
     if (F.par && !e.party) slab(e, -.05, L + .05, H - .12, H + .1, .16, STONEC, .12); else if (known && isF && lv > 1 && !F.fg) slab(e, 0, L, H - .34, H - .16, .13, st === 0 && !F.c ? C : STONEC);
     if (F.bowr && L < 1.7 && !e.party && Math.abs(e.f) < 1.1) { const n = F.lv, sh = H / n; for (let f = 0; f < n; f++) M.wall([p[0] + nx * .03, p[1] + nz * .03], [q[0] + nx * .03, q[1] + nz * .03], f * sh + .75, f * sh + sh - .5, GLASS, 8, hs, 0); }
     // doors, porches, dormers and gables on the front
-    if (e === front && k !== 3 && k !== 5 && wt !== 5 && !F.hall && !F.arc) { const nb = Math.max(1, Math.floor(L / 2.9)), dx = (Math.floor(h2 * nb * .999) + .5) * L / nb, py = F.pit || (B ? B[0].pit : pit);
-      b.door = [e, F.por && L > 3.2 && F.sf ? L / 2 : dx]; if (F.por && L > 3.2) porch(e, F.sf ? L / 2 : dx, F); else if ((k === 0 || k === 1) && kk === 1 && L > 2.9 && wt !== 6 && wt !== 7) doorcase(e, dx, old ? WHITE : FASCIA[0], old);
-      if (F.bwin && L > 3.8) { const s = dx > L / 2 ? L * .27 : L * .73; if (Math.abs(s - dx) > 1.5) bayWin(e, s, C); }
+    if (e === front && k !== 3 && k !== 5 && wt !== 5 && !F.hall && !F.arc) { const L1 = dp ? dp.l : L, nb = Math.max(1, Math.floor(L1 / 2.9)), dx = (dp ? dp.a * L : 0) + (Math.floor(h2 * nb * .999) + .5) * L1 / nb, py = F.pit || (B ? B[0].pit : pit);
+      b.door = [e, F.por && L > 3.2 && F.sf ? L / 2 : dx]; if (F.por && L > 3.2) porch(e, F.sf ? L / 2 : dx, F); else if ((k === 0 || k === 1) && kk === 1 && L1 > 2.9 && wt !== 6 && wt !== 7) doorcase(e, dx, old ? WHITE : FASCIA[0], old);
+      if (F.bwin && L > 3.8 && !dp) { const di = Math.floor(h2 * nb * .999), s = OFF ? (dx > L / 2 ? L * .27 : L * .73) : ((di ? di - 1 : 1) + .5) * L / nb; if (Math.abs(s - dx) > 1.5 && s < L) bayWin(e, s, C); }
       if (F.bow) for (const t of F.bow) bow(e, t * L, H, C, st, hs); if (!F.flat && !F.rd && (prof ? prof.every(q => Math.abs(q[1] - H) < .4 && Math.abs(q[3] - H) < .4) : !e.top)) { for (let j = 0; j < (F.dm || 0); j++) dormer(e, (j + .5) * L / F.dm, H, py, WHITE, RC, hs); const gn = F.fg || 0; for (let j = 0; j < gn; j++) { const gs = F.gs === undefined ? st : F.gs, w = Math.min(L / gn / 2 - .15, 2.6); if (w > .7) frontGable(e, (j + .5) * L / gn, w, H, F.gp || .95, py, gs === 2 && st !== 2 ? RENDER[1] : gs === 1 && st !== 1 ? WHITE : C, gs, RC, hs, gs === 2 ? col('#26221f') : WHITE); } }
       if (F.ped) pediment(e, L / 2, L * .17, H - .1, L * .17 * .55, .3, C); }
   }
