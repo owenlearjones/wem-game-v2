@@ -16,8 +16,8 @@ function buildStory() {
   trayM = new T.Mesh(merge([[box(.24, .05, .16), '#f3efe4', [0, 0, 0]], ...Array.from({ length: 13 }, (_, i) => [box(.018, .018, .1), i % 3 ? '#f2c14e' : '#e0a030', [-.09 + (i * .37 % 1) * .18, .04 + (i % 3) * .013, -.04 + (i * .61 % 1) * .08], [0, i * 1.3, 0]]), [box(.15, .035, .06), '#c98a34', [.01, .085, -.01], [0, .3, 0]]]), stdMat('refl=.05;')); trayM.visible = false; trayM.castShadow = true; scene.add(trayM);
   cast.jay = peds[NP + 1]; cast.guest = peds[NP + 2]; jayOut(); Object.assign(cast.jay, { s: 1.03, wd: 1.16, hair: 'short', br: false }); JAY.spot = JAY.at(0, 5.1); JAY.road = JAY.at(0, 9.5);
   dress(NP + 1, { torso: '#f1efe8', uarm: '#f1efe8', farm: '#c98f65', hand: '#c98f65', head: '#c98f65', hips: '#27303f', thigh: '#27303f', shin: '#27303f', shoe: '#222222', short: '#1a1a1a' });
-  cops = cars.filter(c => c.mode === 'ai' && c.type === 1).concat(cars.filter(c => c.mode === 'ai' && c.type === 0)).slice(0, 2); const C = c => CAR[c.type];
-  for (const c of cops) { c.cop = true; c.col = '#f3f5f7'; c.rgb = null; const g = new T.Group(), k = C(c), bits = [[box(1.1, .1, .28), '#22262c', [0, 1.5, -.15]]]; for (const s of [-1, 1]) for (let i = 0; i < 8; i++) bits.push([box(.03, .2, k.L * .19), i % 2 ? '#1d4fd8' : '#e7f23a', [s * (k.w + .015), .72, -k.L * .72 + i * k.L * .19]]); g.add(new T.Mesh(merge(bits), stdMat('refl=.3;'))); for (const s of [-1, 1]) { const l = new T.Mesh(box(.4, .13, .24), new T.MeshBasicMaterial({ color: '#1b3f9a' })); l.position.set(s * .33, 1.6, -.15); g.add(l); } g.visible = false; scene.add(g); c.kit = g; }
+  cops = cars.filter(c => c.type === POLICE);
+  for (const c of cops) { c.cop = true; c.col = '#f3f5f7'; c.rgb = null; }
 }
 function dress(i, o) { for (const k in o) { const c = col(o[k]), M = PT[k], a = M.base || M.instanceColor.array; for (let j = 0; j < NPART[k]; j++) a.set([c.r, c.g, c.b], (i * NPART[k] + j) * 3); } }
 const LOOKS = {
@@ -60,7 +60,7 @@ function stepStory(dt) {
   const J = cast.jay, dj = hyp(J.x - P.x, J.z - P.z); J.look += ((dj < 7 ? clamp(ang(Math.atan2(P.x - J.x, P.z - J.z) - J.h), -1, 1) : 0) - J.look) * Math.min(1, dt * 4); gait(J, 0, dt); if (dj < 165) posePerson(J, false);
   const g = cast.guest, s = mis?.goal; if (s?.who) { const d = hyp(g.x - P.x, g.z - P.z); if (d < 165) { if (d > 1) g.h += ang(Math.atan2(P.x - g.x, P.z - g.z) - g.h) * Math.min(1, dt * 3); gait(g, 0, dt); g.sit = !!s.down; posePerson(g, false); g.sit = false; } }
   if (eatT > 0) { eatT -= dt; const p = peds[HERO]; trayM.visible = !P.car && camMode !== 2; trayM.position.set(p.x + Math.sin(p.h) * .36, 1.12 + p.y, p.z + Math.cos(p.h) * .36); trayM.rotation.y = p.h; if (Math.random() < dt * 9) puff(trayM.position.x, 1.2, trayM.position.z, { c: [.95, .95, .95], s: .07, gr: .25, l: 1.1, a: .22, sp: .15, vy: .5 }); if (Math.floor(eatT * 1.6) !== Math.floor((eatT + dt) * 1.6)) thud(.06, 2100, .05); } else trayM.visible = false;
-  for (const c of cops) { const k = c.kit, D = hyp(c.x - P.x, c.z - P.z), on = c.mode === 'cop' && chaseOn && !chaseOn.vince; k.visible = c.i >= 0 && D < 240 && !(c.mode === 'cop' && chaseOn?.vince); k.position.set(c.x, c.sy || 0, c.z); k.rotation.set(c.pitch, c.h, c.roll, 'YXZ'); if (k.visible) for (const j of [0, 1]) { const lit = on && Math.floor(time * 7) % 2 === j; k.children[1 + j].material.color.set(lit ? '#5f9dff' : '#1b3f9a').multiplyScalar(lit ? 7 : .7); } }
+  for (const c of cops) c.blue = c.mode === 'cop' && chaseOn && !chaseOn.vince;
   stepChase(dt); if (state !== 'play' || !mis) return; const m = mis, q = m.goal;
   if (q.time && (m.left -= dt) <= 0) return failed(q.late?.[0] || 'Too late', q.late?.[1] || 'You ran out of time.');
   if (m.hot && !chaseOn) for (const c of cops) { const D = hyp(c.x - P.x, c.z - P.z); if (c.mode === 'ai' && D < 42 && P.car && (Math.abs(P.car.v) > 16.5 || time - crashT < 1.5)) { chase(c); toast("They've clocked you", 'Get out of sight, or put some distance between you. Do not stop.', 5); break; } }
@@ -71,7 +71,7 @@ function stepStory(dt) {
 
 // ---------- being chased ----------
 function chase(c, vince) {
-  c = c || [...cops].sort((a, b) => hyp(a.x - P.x, a.z - P.z) - hyp(b.x - P.x, b.z - P.z))[0]; if (hyp(c.x - P.x, c.z - P.z) > 150 || vince) { const s = closeBy(95); if (s) { c.x = s.x; c.z = s.z; c.h = Math.atan2(P.x - c.x, P.z - c.z); } }
+  if (vince) c = c || cars.filter(o => o.mode === 'ai' && !o.cop && o.type < 10 && o.type !== 3).sort((a, b) => (a.type !== 6) - (b.type !== 6) || hyp(a.x - P.x, a.z - P.z) - hyp(b.x - P.x, b.z - P.z))[0]; c = c || [...cops].sort((a, b) => hyp(a.x - P.x, a.z - P.z) - hyp(b.x - P.x, b.z - P.z))[0]; if (hyp(c.x - P.x, c.z - P.z) > 150 || vince) { const s = closeBy(95); if (s) { c.x = s.x; c.z = s.z; c.h = Math.atan2(P.x - c.x, P.z - c.z); } }
   c.mode = 'cop'; c.v = 6; c.w = null; c.halt = 0; c.wp = null; c.rt = 0; if (vince) { c.rgb = col('#15161a'); } chaseOn = { c, vince, away: 0, near: 0, t: 0, sir: 0 };
 }
 const closeBy = want => driveN.map(n => { const dx = n.x - P.x, dz = n.z - P.z, d = hyp(dx, dz); return [Math.abs(d - want) + (d < 55 ? 500 : 0) + ((dx * Math.sin(yaw) + dz * Math.cos(yaw)) / (d || 1) > .5 ? 40 : 0), n]; }).sort((a, b) => a[0] - b[0])[0]?.[1]; // a junction near the player, out of view if possible
