@@ -165,6 +165,7 @@ function buildGround() {
   for (const r of roads) if (paved(r)) r.ps ? ribbon(offsetLine(r.p, r.ps * .9), r.w || HW[r.c], pave, 6, 1, .9) : ribbon(r.p, r.w || HW[r.c], pave, 6, 1, 1.8);
   for (const [x, z, w] of TURN) { const p = [[x - .05, z], [x + .05, z]]; ribbon(p, w + 1.8, pave, 6, 1); ribbon(p, w + .16, kerb, 0, 1); }
   for (const r of roads) if (paved(r)) ribbon(r.p, r.w || HW[r.c], kerb, 0, 1, .16);
+  if (MAP2) roadsOutward();
   for (const c of [4, 3, 2, 1, 0]) for (const r of roads) if (r.c === c) ribbon(r.p, r.w || HW[c], tar[c], 0, 1);
   for (const [x, z, w] of TURN) ribbon([[x - .05, z], [x + .05, z]], w, tar[2], 0, 1);
   const white = col('#e9e7df'); if (MAP2) streetPaint();
@@ -331,7 +332,7 @@ function buildSigns() {
   const by = new Map(); for (const r of roads) if (r.name) { if (!by.has(r.name)) by.set(r.name, []); by.get(r.name).push(r); } streets = by;
   for (const [n, l] of by) { const s = sign(n, '#17140f', '#f6f4ec', 1), ends = []; for (const r of l) for (const e of [[r.p[0], r.p[1]], [r.p[r.p.length - 1], r.p[r.p.length - 2]]]) { const nd = node(e[0]); if (nd.adj.some(a => a.r.name !== n && a.r.c < 5)) ends.push([...e, r]); }
     let c = 0; for (const [a, b, r] of ends) { if (c > 2) break; const L = hyp(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L, o = HW[r.c] + 2.1; let done = false; for (const g of [1, -1]) { if (done) break; const W1 = wallPlate(a, dx, dz, g, HW[r.c]); if (W1) { done = true; c++; board(s, W1.x + W1.nx * .07, 2.62, W1.z + W1.nz * .07, W1.nx, W1.nz, 1.7, .21); PLATES.push([n, W1.x, W1.z, 1]); continue; } const x = a[0] + dx * 6.5 + dz * o * g, z = a[1] + dz * 6.5 - dx * o * g; if (onRoad(x, z, .3) || [-1.1, -.55, 0, .55, 1.1].some(t => [-.3, 0, .3].some(w => buildingAt(x + dx * t + dz * w, z + dz * t - dx * w)))) continue; done = true; c++; PLATES.push([n, x, z, 0]); const nx = dz * g, nz = -dx * g; board(s, x - nx * .03, .75, z - nz * .03, -nx, -nz, 1.9, .24); board(s, x + nx * .03, .75, z + nz * .03, nx, nz, 1.9, .24); for (const k of [-.75, .75]) { M.at(x, z); M.box(x + dx * k, z + dz * k, 0, .035, .035, 0, .9, col('#3a3a3a'), 7, 0, 1); } } } }
-  const st = sign('Wem', '#1c1c1c', '#ffffff'); for (const [x, z] of [[416, -52], [428, -82]]) { const d = railDir(x, z); for (const g of [1, -1]) board(st, x + d[1] * .04 * g, 2.1, z - d[0] * .04 * g, d[1] * g, -d[0] * g, 2.8, .35); M.at(x, z); M.box(x, z, 0, .05, .05, 0, 1.95, col('#444'), 7, 0, 1); }
+  if (MAP2) schoolGate(); const st = sign('Wem', '#1c1c1c', '#ffffff'); for (const [x, z] of [[416, -52], [428, -82]]) { const d = railDir(x, z); for (const g of [1, -1]) board(st, x + d[1] * .04 * g, 2.1, z - d[0] * .04 * g, d[1] * g, -d[0] * g, 2.8, .35); M.at(x, z); M.box(x, z, 0, .05, .05, 0, 1.95, col('#444'), 7, 0, 1); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(signM.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(signM.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(signM.u, 2)); const tx = new T.CanvasTexture(sigC); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8;
   return new T.Mesh(g, new T.MeshLambertMaterial({ map: tx, side: T.DoubleSide }));
 }

@@ -278,6 +278,9 @@ const STREETS = { 'The Grove': COUNCIL, 'Lowe Hill Gardens': COUNCIL, 'Lowe Hill
   'Stall Meadow': { ...S80, ch: 0 }, 'Summerfield Road': { ...COUNCIL, ch: 1 }, 'Sungrove': { ...S80, ch: 1 }, 'Swain Close': { ...NEW1, ch: 1 },
   'Tannery Court': { ...NEW1, ch: 0 }, 'The Plantation': { ...S50, ch: 1 }, 'Three Gates': { ...S65, ch: 0 }, 'Tilley Road': { ...S50, ch: 1 },
   'Wellgate': { ...S80, ch: 1 }, 'Westlands': { ...S50, ch: 0 }, 'Whitchurch Road': { ...S50, ch: 1 }, 'Windmill Meadow': { ...NEW1, ch: 1 } };
+// Lowe Hill Road, house by house, from dated photographs of the street (colours, roofs, chimneys) and the height survey (shapes)
+const LH = { semi: { c: ['#8f4f3d', '#97543f', '#9c5a43'], r: ['#5a4640', '#63493f'], ch: 1, t: 0 }, bung: { c: ['#a5644b', '#ad7455', '#a86a50'], r: ['#64503f', '#6a5545', '#5d4a3f'], ch: 1, t: 0 }, tall: { c: ['#a8745c', '#a56c54'], r: ['#6b4f41', '#64493d'], ch: 1, t: 0 }, farm: { c: ['#b0543b'], r: ['#b0593a'], ch: 2, t: 0 }, yard: { c: ['#9a4c39'], sl: 1, v: 1, wt: 1, ch: 0, t: 0 }, corner: { c: ['#a94f38', '#a44b36'], r: ['#515358', '#55575a'], ch: 1, t: 0 } };
+const LOWEH = {}; for (const [k, l] of Object.entries({ semi: [660, 3326, 32, 623, 28, 665, 21, 632, 31, 649, 40, 663, 17, 658, 22, 677, 3321, 3322, 3323, 3324, 3319, 3320, 45, 52, 614, 42, 613], bung: [540, 544, 508, 511, 545, 362, 364, 361, 566, 550, 37], tall: [2280, 71, 73, 75, 2277, 74, 2278], farm: [72], yard: [881, 882, 884], corner: [2613, 50, 53] })) for (const i of l) LOWEH[i] = LH[k];
 const strHash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973; return h / 9973; };
 const enc = (st, wt = 0, fl = 0, fg = 0) => st + 4 * wt + 32 * fl + 512 * fg; // packs the wall style for the shader
 
@@ -453,7 +456,7 @@ function raise(b, { r, F, id }, ghs, part) {
     return; }
   M.at(b.x, b.z); const hs = b.hs, known = !!F.H || !!F.lv, centre = hyp(b.x, b.z) < 330; let cx = 0, cz = 0; for (const p of r) { cx += p[0] / r.length; cz += p[1] / r.length; }
   const nr = (F.fr && nearRoad(cx, cz, 60, s => s.name === F.fr)) || nearRoad(cx, cz, 45, s => s.c < 4 || s.c === 7), street = nr ? nr.r.name : '', old = centre && b.k !== 3 || (OLD.test(street) && b.k !== 1 && hyp(b.x, b.z) < 620), sh = strHash(street), A = Math.abs(ringArea(r));
-  const S0 = !known && b.k !== 3 && b.k !== 5 && b.k !== 6 && STREETS[street], S = S0 && (S0.w === undefined || b.x < S0.w) ? S0 : null, free = S && !E0(b, r);
+  const S0 = !known && b.k !== 3 && b.k !== 5 && b.k !== 6 && ((MAP2 && LOWEH[b.i]) || STREETS[street]), S = S0 && (S0.w === undefined || b.x < S0.w) ? S0 : null, free = S && !E0(b, r);
   if (S) { const joined = !free, bun = S.b && free && A > 48 && ghs < S.b, ren = S.t && (ghs * 5.7 % 1) < S.t; F = { ...F, c: ren ? '#e9e4d6' : S.c[Math.floor(ghs * 9.1) % S.c.length], st: ren ? 1 : 0, rc: S.sl ? undefined : S.r && S.r[Math.floor(ghs * 5.3) % S.r.length], sl: S.sl || 0, wt: S.v ? S.wt : 0, ch: A < 34 ? 0 : S.ch, hip: 0, bd: S.bd, fg: A > 40 && (hs * 3.3 % 1) < (S.g || 0) ? 1 : 0, gs: S.gs, bun }; if (S.H && joined) F.H = undefined, F.eave = S.H, F.dm = S.d; if (S.bow && A > 38) F.bwin = 1; }
   // plain houses: storeys, walls and roof from what the map knows, otherwise what is usual on that street
   let k = b.k; if (F.bun) k = 1; if (F.shed || (!known && b.k === 7 && A > 450 && hyp(b.x, b.z) > 700)) k = 3; if (F.sf) k = 2; else if (known && !F.church && (k === 2 || k === 7 || k === 5 || k === 4)) k = 0; let lv = F.lv || b.lv, H, pit = F.pit || .78, wk = 1, st = F.st, wt = F.wt, sl = F.sl;
