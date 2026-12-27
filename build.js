@@ -23,8 +23,8 @@ function addSeg(g, a, b, o) { const s = Object.assign({ ax: a[0], az: a[1], bx: 
 
 // ---------- decoded data ----------
 const HW = [3.5, 3.1, 2.7, 2.4, 1.8, 1.4, .8, 2.3]; // half widths by road class
-const roads = W.r.map(([c, n, one, priv, p]) => ({ c, name: n < 0 ? '' : W.n[n], one, priv, p: dec(p) }));
-const buildings = W.b.map(([k, lv, r, ro], i) => ({ i, k, lv, r: dec(r), ro, h: 0, hs: R() })); jaysBuilding();
+const roads = W.r.map(([c, n, one, priv, p], i) => ({ i, c, name: n < 0 ? '' : W.n[n], one, priv, p: dec(p) }));
+const buildings = W.b.map(([k, lv, r, ro], i) => ({ i, k, lv, r: dec(r), ro, h: 0, hs: i < MAPPED ? R() : i * .618 % 1 })); jaysBuilding();
 const areas = W.a.map(([k, r]) => ({ k, r: dec(r) }));
 const rails = W.rail.map(dec);
 for (const [w, p] of W.w) { const q = dec(p); for (let i = 1; i < q.length; i++) addSeg(waterG, q[i - 1], q[i], { hw: w / 20 }); }
@@ -42,6 +42,7 @@ function centreRoads() { // the map's road lines can run too close to a building
 }
 centreRoads();
 for (const r of roads) for (let i = 1; i < r.p.length; i++) (r.segs ||= [])[i] = addSeg(roadG, r.p[i - 1], r.p[i], { r, hw: HW[r.c] });
+const TURN = []; if (MAP2) for (const [x, z, k] of ROADX.x) if (k === 't') { const n = nearRoad(x, z, 4, r => r.c < 4); if (!n) continue; let w = 6.5; for (; w > 3; w -= .5) { let hit = false; for (let a = 0; a < 6.28; a += .4) if (buildingAt(x + Math.cos(a) * (w + 2), z + Math.sin(a) * (w + 2))) hit = true; if (!hit) break; } if (w > 3) { TURN.push([x, z, w]); addSeg(roadG, [x - .05, z], [x + .05, z], { r: n.r, hw: w }); } } // where cars turn round
 const MINW = [2.7, 1.9, 1.9, 1.7], TOWN = r => r.c < 4 && paved(r);
 function fitRoads() { // where a building squeezes the pavement, narrow that stretch of road so there is room to walk
   for (const r of roads) { if (!TOWN(r)) continue; const H = HW[r.c]; r.w = r.p.map(() => H); for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i], L = hyp(b[0] - a[0], b[1] - a[1]); if (L < .1) continue; const nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L; let d = H + 1.5; for (let s = Math.min(1, L / 2); s < L; s += 1.5) for (const g of [1, -1]) { const x = lerp(a[0], b[0], s / L), z = lerp(a[1], b[1], s / L); for (let o = 1; o < d; o += .15) if (buildingAt(x + nx * o * g, z + nz * o * g)) { d = o; break; } } const w = clamp(d - 1.45, r.one ? 1.7 : MINW[r.c], H); r.w[i - 1] = Math.min(r.w[i - 1], w); r.w[i] = Math.min(r.w[i], w); r.segs[i].hw = w; } }
@@ -149,23 +150,25 @@ function ribbon(p, W0, C, k, caps, wide = 0) {
 }
 const AREA = { // order, colour, surface
   farmland: [0, '#7f8f3e', 2], meadow: [1, '#5f8c36', 2], grassland: [1, '#6c9140', 1], residential: [2, '#6d9447', 1], religious: [3, '#5f8f42', 1], commercial: [3, '#9d9a94', 0], industrial: [3, '#97958f', 0], retail: [3, '#a5a199', 6], farmyard: [3, '#97886f', 0], brownfield: [3, '#8f8a6c', 1], construction: [3, '#a5875f', 0], garages: [4, '#8b8b8a', 0],
-  grass: [4, '#699a43', 1], recreation_ground: [4, '#5f9a3f', 2], park: [4, '#649c42', 1], garden: [5, '#5c953f', 1], allotments: [5, '#7a7440', 1], cemetery: [5, '#649347', 1], wood: [6, '#3f5a2a', 1], scrub: [6, '#5d7437', 1], wetland: [6, '#5f7a4a', 1], sand: [6, '#cdb98a', 0], railway: [6, '#7d776f', 0], parking: [7, '#6d6d70', 0], plaza: [7, '#b5a99a', 6], platform: [8, '#a9a6a1', 6], pitch: [9, '#549a4a', 2], playground: [9, '#b0764f', 0], water: [9, '#3f6472', 3]
+  grass: [4, '#699a43', 1], recreation_ground: [4, '#5f9a3f', 2], park: [4, '#649c42', 1], garden: [5, '#5c953f', 1], allotments: [5, '#7a7440', 1], cemetery: [5, '#649347', 1], wood: [6, '#3f5a2a', 1], scrub: [6, '#5d7437', 1], wetland: [6, '#5f7a4a', 1], sand: [6, '#cdb98a', 0], railway: [6, '#7d776f', 0], parking: [7, MAP2 ? '#55565a' : '#6d6d70', 0], plaza: [7, '#b5a99a', 6], platform: [8, '#a9a6a1', 6], pitch: [9, '#549a4a', 2], playground: [9, '#b0764f', 0], water: [9, '#3f6472', 3]
 };
-function paved(r) { if (r.c > 3) return false; if (r.pv === undefined) { let n = 0; for (const p of [r.p[0], r.p[r.p.length >> 1], r.p[r.p.length - 1]]) buildG.near(p[0], p[1], 30, () => n++); r.pv = n > 4; } return r.pv; }
+function paved(r) { if (r.c > 3) return false; if (r.pv === undefined) { const w = MAP2 ? ROADX.sw[r.i] : undefined; if (w !== undefined) { r.ps = w === 1 ? 1 : w === 2 ? -1 : 0; return r.pv = w > 0; } let n = 0; for (const p of [r.p[0], r.p[r.p.length >> 1], r.p[r.p.length - 1]]) buildG.near(p[0], p[1], 30, () => n++); r.pv = n > 4; } return r.pv; }
 function buildGround() {
   const O = 7000; gTri([-O, -O], [O, -O], [O, O], col('#5c7a33'), 4); gTri([-O, -O], [O, O], [-O, O], col('#5c7a33'), 4);
   gPoly([[BX0 - 60, BZ0 - 60], [BX1 + 60, BZ0 - 60], [BX1 + 60, BZ1 + 60], [BX0 - 60, BZ1 + 60]], col('#618a39'), 2);
   for (const a of [...areas].sort((a, b) => AREA[a.k][0] - AREA[b.k][0])) { const [, c, k] = AREA[a.k], C = col(c); if (k === 2 && a.k !== 'pitch') C.offsetHSL((R() - .5) * .05, (R() - .5) * .12, (R() - .5) * .05); try { gPoly(a.r, C, k); } catch (e) { /* skip a malformed outline */ } }
   for (const [w, p] of W.w) { const q = dec(p); ribbon(q, w / 20 + .8, col('#4b5a2c'), 1, 1); ribbon(q, w / 20, col('#3f6472'), 3, 1); }
-  const pave = col('#aaa59d'), kerb = col('#c9c5bc'), tar = [col('#4a4a4e'), col('#4d4d51'), col('#545458'), col('#6a625c'), col('#66666a'), col('#8a7758'), col('#a19a8b'), col('#ab9c8b')];
+  const pave = col('#aaa59d'), kerb = col('#c9c5bc'), tar = [col('#4a4a4e'), col('#4d4d51'), col('#545458'), col(MAP2 ? '#525257' : '#6a625c'), col('#66666a'), col('#8a7758'), col('#a19a8b'), col('#ab9c8b')];
   for (const r of rails) ribbon(r, 2.3, col('#80786e'), 5);
-  for (const r of roads) if (r.c === 6 || r.c === 7 || r.c === 5) ribbon(r.p, HW[r.c], tar[r.c], r.c === 7 ? 6 : 0, 1);
+  for (const r of roads) if (r.c === 6 || r.c === 7 || r.c === 5) { const f = MAP2 && ROADX.sf[r.i]; if (f === 1 && r.c === 6) ribbon(r.p, HW[6], col('#8f8c86'), 0, 1, .07); ribbon(r.p, HW[r.c] * (f === 2 && r.c === 6 ? .7 : 1), f === 1 && r.c !== 7 ? col('#55555a') : f === 2 ? col('#77693f') : tar[r.c], f === 2 ? 1 : r.c === 7 ? 6 : 0, 1); }
   for (const b of buildings) if (b.k === 2 || ((b.k === 7 || b.k === 0) && hyp(b.x, b.z) < 230)) ribbon([...b.r, b.r[0]], b.k === 2 ? 3.4 : 2, pave, 6, 1); // paved aprons in the town centre
-  for (const r of roads) if (paved(r)) ribbon(r.p, r.w || HW[r.c], pave, 6, 1, 1.8);
+  for (const r of roads) if (paved(r)) r.ps ? ribbon(offsetLine(r.p, r.ps * .9), r.w || HW[r.c], pave, 6, 1, .9) : ribbon(r.p, r.w || HW[r.c], pave, 6, 1, 1.8);
+  for (const [x, z, w] of TURN) { const p = [[x - .05, z], [x + .05, z]]; ribbon(p, w + 1.8, pave, 6, 1); ribbon(p, w + .16, kerb, 0, 1); }
   for (const r of roads) if (paved(r)) ribbon(r.p, r.w || HW[r.c], kerb, 0, 1, .16);
   for (const c of [4, 3, 2, 1, 0]) for (const r of roads) if (r.c === c) ribbon(r.p, r.w || HW[c], tar[c], 0, 1);
-  const white = col('#e9e7df');
-  for (const r of roads) if (r.c < 2 && !/^(Chapel|Crown|Market|Leek) Street$/.test(r.name)) for (let i = 1; i < r.p.length; i++) { // centre line dashes
+  for (const [x, z, w] of TURN) ribbon([[x - .05, z], [x + .05, z]], w, tar[2], 0, 1);
+  const white = col('#e9e7df'); if (MAP2) streetPaint();
+  else for (const r of roads) if (r.c < 2 && !/^(Chapel|Crown|Market|Leek) Street$/.test(r.name)) for (let i = 1; i < r.p.length; i++) { // centre line dashes
     const a = r.p[i - 1], b = r.p[i], L = hyp(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L;
     for (let s = 1.5; s + 2 < L; s += 6) ribbon([[a[0] + dx * s, a[1] + dz * s], [a[0] + dx * (s + 2.2), a[1] + dz * (s + 2.2)]], .06, white, 0);
   }
@@ -253,8 +256,9 @@ const leafMat = patch(new T.MeshLambertMaterial({ vertexColors: true }), [['vec3
 const leafM = new Mesher(), hedgeTrees = [];
 function hedge(a, b, h, hw) { hedgeCards(a, b, h, hw); leafM.strip(a, b, hw, 0, h, pick([col('#3f6428'), col('#476c2b'), col('#38592a')], R()), 7, 0, 0); addSeg(solidG, a, b, { h, t: 'h', w: hw }); }
 function buildBarriers() {
+  if (MAP2) { realBarriers(barrier); return; }
   for (const [k, p] of W.h) { const q = dec(p); for (let i = 1; i < q.length; i++) { const a = q[i - 1], b = q[i]; if (k === 'tree_row') { const L = hyp(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < L; s += 8) hedgeTrees.push([lerp(a[0], b[0], s / L), lerp(a[1], b[1], s / L)]); } else for (const [a2, b2] of clearPath(a, b, k === 'hedge' ? .65 : .14)) barrier(k, a2, b2); } }
-  function barrier(k, a, b) { if (k === 'hedge') hedge(a, b, 1.5, .45); else if (k === 'wall') { { const old = hyp(a[0] + 86, a[1] - 78) < 62; M.strip(a, b, old ? .2 : .14, 0, old ? .95 : 1.35, old ? col('#7f7663') : BRICK[2], 0, .3, old ? 3 : 0); } addSeg(solidG, a, b, { h: 1.35, t: 'w', w: .14 }); } else { M.strip(a, b, .04, 0, 1.25, col('#7a5f42'), 7, .3, 1); addSeg(solidG, a, b, { h: 1.25, t: 'f', w: .05 }); } }
+  function barrier(k, a, b) { if (k === 'hedge') hedge(a, b, MAP2 ? 1.1 : 1.5, .45); else if (k === 'wall') { { const old = hyp(a[0] + 86, a[1] - 78) < 62; M.strip(a, b, old ? .2 : .14, 0, old ? .95 : 1.35, old ? col('#7f7663') : BRICK[2], 0, .3, old ? 3 : 0); } addSeg(solidG, a, b, { h: 1.35, t: 'w', w: .14 }); } else { M.strip(a, b, .04, 0, 1.25, col('#7a5f42'), 7, .3, 1); addSeg(solidG, a, b, { h: 1.25, t: 'f', w: .05 }); } }
   const seen = new Set();
   for (const a of areas) if ((a.k === 'meadow' || a.k === 'farmland') && Math.abs(ringArea(a.r)) > 5000) for (let i = 0; i < a.r.length; i++) { // field boundaries
     const p = a.r[i], q = a.r[(i + 1) % a.r.length], L = hyp(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(L / 7)); if (L < 1.5) continue;
