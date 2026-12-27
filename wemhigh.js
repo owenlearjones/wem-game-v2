@@ -214,10 +214,10 @@ let RM = []; const LETM = patch(new T.MeshLambertMaterial({ map: null, vertexCol
 if (!OFF) {
   loadSurfaces(); const raise0 = raise, land0 = landmarks, build0 = buildBuildings, ground0 = buildGround, trim0 = stepTrim, person0 = posePerson, hero0 = poseHero, prop0 = placeProp;
   buildBuildings = () => {
-    const t0 = performance.now(); survey(); northSide(); southSide(); farEnds(); clutter(); for (const k in SEC) { FACTS[k] = { ...SEC[k].F, own: 1, ch: 0 }; } for (const d of RDOOR) if (d.name) DONE[d.name] = [d.x, d.z];
+    const t0 = performance.now(); if (HILLS) LV = 'near'; survey(); northSide(); southSide(); farEnds(); clutter(); for (const k in SEC) { FACTS[k] = { ...SEC[k].F, own: 1, ch: 0 }; } for (const d of RDOOR) if (d.name) DONE[d.name] = [d.x, d.z];
     build0(); const ID = f => { let b = null, bd = 1e9; for (const k in RINGS) { const r = RINGS[k].r; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length], m = [(f.l[0] + f.r[0]) / 2, (f.l[1] + f.r[1]) / 2], s = { ax: p[0], az: p[1], bx: q[0], bz: q[1] }, L = hyp(q[0] - p[0], q[1] - p[1]) || 1, d = segDist(...m, s) + 3 * (1 - Math.max(0, ((q[1] - p[1]) * f.n[0] - (q[0] - p[0]) * f.n[2]) / L)); if (d < bd) { bd = d; b = k; } } } return b; };
     for (const d of RDOOR) { const k = ID(d.fac); d.ring = RINGS[k].r; delete d.fac; DOORS.push(d); shopLights.push([d.x + d.e.nx * .8, 2.4, d.z + d.e.nz * .8]); } for (const l of RLAMP) shopLights.push(l);
-    kerbs(); furniture(); realBuildTime = Math.round(performance.now() - t0); };
+    LV = null; kerbs(); furniture(); realBuildTime = Math.round(performance.now() - t0); };
   raise = (b, o, ghs, part) => {
     const S = SEC[o.id]; if (!S) return raise0(b, o, ghs, part); if (S.ring) o.r = S.ring; RINGS[o.id] = { r: o.r, b }; const tri = M.tri, C = S.C, rc = S.rc || slate, rs = S.rs ?? SL;
     DT.tri = () => { }; M.tri = function (p, q, r, n, c, wa, wb, wc, L, H, k, hs, st) { if (S.mute) return; const P = [p, q, r];

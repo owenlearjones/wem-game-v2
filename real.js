@@ -91,7 +91,8 @@ const RAWN = []; // striped awnings, kept apart so they can step aside for the c
 const cc = {}, kol = h => typeof h === 'string' ? cc[h] ||= col(h) : h;
 function put(S, pts, n, f) { // a flat piece, given in order, turned to face n
   const [a, b, c] = pts, ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], fl = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] < 0, o = S.at(a[0]);
-  for (let i = 1; i < pts.length - 1; i++) for (const k of fl ? [0, i + 1, i] : [0, i, i + 1]) { o.p.push(...pts[k]); o.n.push(...n); f(o, k); }
+  let lv = LV; if (lv === 'near') { let x = 0, z = 0; for (const q of pts) { x += q[0]; z += q[2]; } lv = floorAt(x / pts.length, z / pts.length); }
+  for (let i = 1; i < pts.length - 1; i++) for (const k of fl ? [0, i + 1, i] : [0, i, i + 1]) { const q = pts[k]; o.p.push(q[0], onFloor(lv, q), q[2]); o.n.push(...n); f(o, k); }
 }
 const face3 = (S, pts, n, uv, C, l = NO, top = 99, sh = 1) => { C = kol(C); put(S, pts, n, (o, k) => { o.c.push(C.r, C.g, C.b); o.uvm.push(uv[k][0], uv[k][1]); o.ly.push(l, top, sh); }); };
 function rbox(x, z, a, hw, hd, y0, y1, C, l = NO, S = RB, top) { // an upright box standing anywhere

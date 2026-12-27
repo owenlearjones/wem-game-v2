@@ -436,7 +436,7 @@ function buildBuildings() {
   // houses joined together share one look, as terraces and semis do
   const up = buildings.map((b, i) => i), find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
   for (const b of buildings) if (b.k < 2 && !FACTS[b.i]) for (let i = 0; i < b.r.length; i++) { const p = b.r[i], q = b.r[(i + 1) % b.r.length], L = hyp(q[0] - p[0], q[1] - p[1]); if (L < 2.5) continue; const o = buildingAt((p[0] + q[0]) / 2 + (q[1] - p[1]) / L * .4, (p[1] + q[1]) / 2 - (q[0] - p[0]) / L * .4); if (o && o !== b && o.k === b.k && !FACTS[o.i]) up[find(b.i)] = find(o.i); }
-  for (const b of buildings) { const list = pieces(b); b.h = 0; for (const o of list) raise(b, o, buildings[find(b.i)].hs, list.length > 1); b.open = !!(FACTS[b.i] && FACTS[b.i].canopy); if (!b.open) for (let i = 0; i < b.r.length; i++) { const p = b.r[i], q = b.r[(i + 1) % b.r.length], L = hyp(q[0] - p[0], q[1] - p[1]); if (L > .05) addSeg(solidG, p, q, { nx: (q[1] - p[1]) / L, nz: -(q[0] - p[0]) / L, h: b.h, t: 'b' }); } }
+  for (const b of buildings) { const list = pieces(b); b.h = 0; if (HILLS) LV = levelOf(b); for (const o of list) raise(b, o, buildings[find(b.i)].hs, list.length > 1); if (HILLS) LV = 'near'; b.open = !!(FACTS[b.i] && FACTS[b.i].canopy); if (!b.open) for (let i = 0; i < b.r.length; i++) { const p = b.r[i], q = b.r[(i + 1) % b.r.length], L = hyp(q[0] - p[0], q[1] - p[1]); if (L > .05) addSeg(solidG, p, q, { nx: (q[1] - p[1]) / L, nz: -(q[0] - p[0]) / L, h: b.h, t: 'b' }); } }
   landmarks();
 }
 let churchAt = [0, 0]; const EDGES = {};

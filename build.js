@@ -82,7 +82,7 @@ float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return f
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 `;
 const SHOPGL = () => `const vec3 SHOPC[16]=vec3[16](${SHOP.map(h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; }).join(',')});`;
-const USED = `uniform float uNight,uTime,uWet,uMist,uCld;uniform vec3 uSun,uSunC,uTop,uHor,uGlow,uP,uDet;uniform vec3 uL[6];varying vec3 v_W,v_N;`;
+const USED = `${HILLS ? 'varying float v_H;' : ''}uniform float uNight,uTime,uWet,uMist,uCld;uniform vec3 uSun,uSunC,uTop,uHor,uGlow,uP,uDet;uniform vec3 uL[6];varying vec3 v_W,v_N;`;
 const LIGHTS = `
 vec3 skyR(vec3 r){float y=max(r.y,0.);vec3 c=mix(uHor,uTop,pow(y,.5));if(r.y<0.)c*=.45;float s=max(dot(r,uSun),0.);return c+uGlow*pow(s,8.)*.5+uSunC*pow(s,500.)*7.;}
 `;
@@ -93,7 +93,7 @@ function patch(mat, attrs, vbody, fbody, leaf) {
     const v = attrs.map(([t, n]) => `varying ${t} v_${n};`).join('\n');
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + USED + '\n' + attrs.map(([t, n, own]) => own ? '' : `attribute ${t} ${n};`).join('\n') + '\n' + v)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${vbody}
-      vec4 w4=vec4(transformed,1.);vec3 wn=objectNormal;\n#ifdef USE_INSTANCING\nw4=instanceMatrix*w4;wn=mat3(instanceMatrix)*wn;\n#endif\nv_W=(modelMatrix*w4).xyz;v_N=mat3(modelMatrix)*wn;`);
+      vec4 w4=vec4(transformed,1.);vec3 wn=objectNormal;\n#ifdef USE_INSTANCING\nw4=instanceMatrix*w4;wn=mat3(instanceMatrix)*wn;\n#endif\nv_W=(modelMatrix*w4).xyz;v_N=mat3(modelMatrix)*wn;${HILLS ? 'v_H=HY(v_W.xz);v_W.y+=v_H;' : ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + USED + '\n' + v + NOISE + (fbody.includes('SHOPC') ? SHOPGL() : '') + LIGHTS)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float refl=0.,thru=0.;vec3 rN=normalize(v_N),V=normalize(v_W-cameraPosition);${leaf ? '' : 'if(dot(rN,V)>0.)rN=-rN;'}
@@ -106,6 +106,7 @@ function patch(mat, attrs, vbody, fbody, leaf) {
       #ifdef USE_FOG
       float ff=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);ff=max(ff,uMist*(1.-exp(-vFogDepth*.014))*exp(-max(v_W.y,0.)*.11));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+uGlow*pow(max(dot(V,uSun),0.),6.)*.35,ff);
       #endif`);
+    if (HILLS) s.fragmentShader = s.fragmentShader.replace(/v_W\.y/g, '(v_W.y-v_H)');
     if (leaf) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
   };
   mat.customProgramCacheKey = () => vbody + fbody + !!leaf; return mat;
@@ -159,7 +160,7 @@ function buildGround() {
   for (const a of [...areas].sort((a, b) => AREA[a.k][0] - AREA[b.k][0])) { const [, c, k] = AREA[a.k], C = col(c); if (k === 2 && a.k !== 'pitch') C.offsetHSL((R() - .5) * .05, (R() - .5) * .12, (R() - .5) * .05); try { gPoly(a.r, C, k); } catch (e) { /* skip a malformed outline */ } }
   for (const [w, p] of W.w) { const q = dec(p); ribbon(q, w / 20 + .8, col('#4b5a2c'), 1, 1); ribbon(q, w / 20, col('#3f6472'), 3, 1); }
   const pave = col('#aaa59d'), kerb = col('#c9c5bc'), tar = [col('#4a4a4e'), col('#4d4d51'), col('#545458'), col(MAP2 ? '#525257' : '#6a625c'), col('#66666a'), col('#8a7758'), col('#a19a8b'), col('#ab9c8b')];
-  for (const r of rails) ribbon(r, 2.3, col('#80786e'), 5);
+  for (const q of rails) for (const r of railRuns(q)) ribbon(r, 2.3, col('#80786e'), 5);
   for (const r of roads) if (r.c === 6 || r.c === 7 || r.c === 5) { const f = MAP2 && ROADX.sf[r.i]; if (f === 1 && r.c === 6) ribbon(r.p, HW[6], col('#8f8c86'), 0, 1, .07); ribbon(r.p, HW[r.c] * (f === 2 && r.c === 6 ? .7 : 1), f === 1 && r.c !== 7 ? col('#55555a') : f === 2 ? col('#77693f') : tar[r.c], f === 2 ? 1 : r.c === 7 ? 6 : 0, 1); }
   for (const b of buildings) if (b.k === 2 || ((b.k === 7 || b.k === 0) && hyp(b.x, b.z) < 230)) ribbon([...b.r, b.r[0]], b.k === 2 ? 3.4 : 2, pave, 6, 1); // paved aprons in the town centre
   for (const r of roads) if (paved(r)) r.ps ? ribbon(offsetLine(r.p, r.ps * .9), r.w || HW[r.c], pave, 6, 1, .9) : ribbon(r.p, r.w || HW[r.c], pave, 6, 1, 1.8);
@@ -177,8 +178,9 @@ function buildGround() {
   for (const r of roads) if (TOWNY.test(r.name) && r.segs) for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i], L = hyp(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L, n = Math.max(1, Math.round(L / 1.5)); if (hyp(a[0], a[1]) > 210) continue;
     for (const g of [1, -1]) { let from = null; const wa = r.w ? r.w[i - 1] : HW[r.c], wb = r.w ? r.w[i] : HW[r.c]; const P = (t, o) => { const w = (lerp(wa, wb, t) - o) * g; return [lerp(a[0], b[0], t) + dz * w, lerp(a[1], b[1], t) - dx * w]; }, flush = t => { if (from !== null && t - from > .01) ribbon([P(from, .33), P(t, .33)], .16, yellow, 8); from = null; };
       for (let k = 0; k < n; k++) { const m = P((k + .5) / n, .3); let clear = true; roadG.near(m[0], m[1], 6, s => { if (clear && s.r !== r && s.r.c < 5 && segDist(m[0], m[1], s) < s.hw + (s.r.name === r.name ? -.8 : .5)) clear = false; }); if (clear) { if (from === null) from = k / n; } else flush(k / n); } flush(1); } }
-  for (const r of rails) for (const o of [-.72, .72]) ribbon(offsetLine(r, o), .05, col('#b9b3ac'), 0);
+  for (const q of rails) for (const r of railRuns(q)) for (const o of [-.72, .72]) ribbon(offsetLine(r, o), .05, col('#b9b3ac'), 0);
   for (const a of [gp, gc, ga]) for (let i = 0, j = a.length - 9; i < j; i += 9, j -= 9) for (let k = 0; k < 9; k++) { const t = a[i + k]; a[i + k] = a[j + k]; a[j + k] = t; }
+  if (HM.a) { const G = splitGround(gp, gc, ga); gp.length = gc.length = ga.length = 0; return G; }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(gp, 3)); g.setAttribute('color', new T.Float32BufferAttribute(gc, 3)); g.setAttribute('aG', new T.Float32BufferAttribute(ga, 3));
   const n = new Float32Array(gp.length); for (let i = 1; i < n.length; i += 3) n[i] = 1; g.setAttribute('normal', new T.BufferAttribute(n, 3));
   freed(g); gp.length = gc.length = ga.length = 0; const m = new T.Mesh(g, groundMat); m.receiveShadow = true; m.renderOrder = 50; m.frustumCulled = false; return m;
@@ -235,19 +237,22 @@ class Mesher {
   constructor(s = 220) { this.ch = new Map(); this.s = s; }
   at(x, z) { const k = Math.floor(x / this.s) + ',' + Math.floor(z / this.s); let c = this.ch.get(k); if (!c) this.ch.set(k, c = { p: [], n: [], c: [], w: [], k: [] }); return this.o = c; }
   tri(a, b, c, n, C, wa, wb, wc, L, H, k, hs, st) {
-    if (st > 4095 && wa[1] === 0 && wb[1] === 0) WALLS.push({ p: a, q: b, L, H, k, hs, st: st - 4096, C, ...WINFO });
+    if (st > 4095 && wa[1] === 0 && wb[1] === 0) WALLS.push({ p: a, q: b, L, H, k, hs, st: st - 4096, C, lv: LV, ...WINFO });
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     if ((uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] < 0) { [b, c] = [c, b];[wb, wc] = [wc, wb]; }
-    const o = this.o; for (const [q, w] of [[a, wa], [b, wb], [c, wc]]) { o.p.push(q[0], q[1], q[2]); o.n.push(n[0], n[1], n[2]); o.c.push(C.r, C.g, C.b); o.w.push(w[0], w[1], L, H); o.k.push(k, hs, st); }
+    const lv = LV === 'near' ? floorAt((a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3) : LV, o = this.o; for (const [q, w] of [[a, wa], [b, wb], [c, wc]]) { o.p.push(q[0], onFloor(lv, q), q[2]); o.n.push(n[0], n[1], n[2]); o.c.push(C.r, C.g, C.b); o.w.push(w[0], w[1], L, H); o.k.push(k, hs, st); }
   }
   quad(a, b, c, d, n, C, w, L, H, k, hs, st) { this.tri(a, b, c, n, C, w[0], w[1], w[2], L, H, k, hs, st); this.tri(a, c, d, n, C, w[0], w[2], w[3], L, H, k, hs, st); }
-  wall(a, b, y0, y1, C, k, hs, st) { const dx = b[0] - a[0], dz = b[1] - a[1], L = hyp(dx, dz); if (L < .02) return; const H = y1 - y0; this.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [dz / L, 0, -dx / L], C, [[0, 0], [L, 0], [L, H], [0, H]], L, H, k, hs, st); }
+  wall(a, b, y0, y1, C, k, hs, st) { const dx = b[0] - a[0], dz = b[1] - a[1], L = hyp(dx, dz); if (L < .02) return; const H = y1 - y0; if (HILLS && y0 === 0 && this === M && typeof LV === 'number' && L > .5) plinth(a, b, dx / L, dz / L, L, C); this.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [dz / L, 0, -dx / L], C, [[0, 0], [L, 0], [L, H], [0, H]], L, H, k, hs, st); }
   box(x, z, ang, hw, hd, y0, y1, C, k, hs, st, top) { const c = Math.cos(ang), s = Math.sin(ang), q = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([u, v]) => [x + u * c - v * s, z + u * s + v * c]); for (let i = 0; i < 4; i++) this.wall(q[i], q[(i + 1) % 4], y0, y1, C, k, hs, st); this.quad(...q.map(p => [p[0], y1, p[1]]), [0, 1, 0], top || C, [[0, 0], [1, 0], [1, 1], [0, 1]], 1, 1, 7, hs, 1); }
-  strip(a, b, hw, y0, y1, C, k, hs, st) { const dx = b[0] - a[0], dz = b[1] - a[1], L = hyp(dx, dz); if (L < .1) return; this.at(a[0], a[1]); this.box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(dz, dx), L / 2, hw, y0, y1, C, k, hs, st); }
+  strip(a, b, hw, y0, y1, C, k, hs, st) { const dx = b[0] - a[0], dz = b[1] - a[1], L = hyp(dx, dz); if (L < .1) return; if (HM.a && LV === null) { const n = runs(a, b); if (y0 === 0) y0 = -.12; if (n > 1) { for (let i = 0; i < n; i++) { const p = [lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n)], q = [lerp(a[0], b[0], (i + 1) / n), lerp(a[1], b[1], (i + 1) / n)]; this.at(p[0], p[1]); this.box((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.atan2(dz, dx), L / n / 2, hw, y0, y1, C, k, hs, st); } return; } } this.at(a[0], a[1]); this.box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(dz, dx), L / 2, hw, y0, y1, C, k, hs, st); }
   meshes(mat) { const g = new T.Group(); for (const [ck, o] of this.ch) { this.ch.delete(ck); const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(o.p, 3)); b.setAttribute('normal', new T.Float32BufferAttribute(o.n, 3)); b.setAttribute('color', new T.Float32BufferAttribute(o.c, 3)); b.setAttribute('aW', new T.Float32BufferAttribute(o.w, 4)); b.setAttribute('aK', new T.Float32BufferAttribute(o.k, 3)); freed(b); const m = new T.Mesh(b, mat); m.castShadow = m.receiveShadow = true; g.add(m); } return g; }
 }
 const BRICK = ['#93604e', '#9d6a55', '#875748', '#a67660', '#8f6555', '#9a6b5b', '#ab7f68'].map(col), RENDER = ['#e8e2d2', '#f0ede4', '#e6d9bd', '#dfd8cc', '#ead7c4'].map(col), TILE = ['#594740', '#66504a', '#4d4b4e', '#58565c', '#6e5348', '#4a474b'].map(col), CLAD = ['#8fa3a8', '#7d8f7f', '#a9aaa4', '#6f8796', '#b7b2a4'].map(col), STONE = col('#a88a76');
 const FASCIA = ['#dedcd5', '#2b2c2f'].map(col), pick = (a, h) => a[Math.floor(h * 997) % a.length];
+function plinth(a, b, dx, dz, L, C) { // the footing that shows where the ground falls away from a level floor
+  const u = LV - gndH(a[0], a[1]), v = LV - gndH(b[0], b[1]); if (Math.max(u, v, LV - gndH((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) < .01) return; const y = -Math.max(u, v, 0) - .3, D = C.clone().multiplyScalar(.72), n = [dz, 0, -dx], t = Mesher.prototype.tri, A = [a[0], y, a[1]], B = [b[0], y, b[1]], E = [b[0], 0, b[1]], F = [a[0], 0, a[1]]; t.call(M, A, B, E, n, D, [0, 0], [L, 0], [L, -y], L, 99, 7, 0, 1); t.call(M, A, E, F, n, D, [0, 0], [L, -y], [0, -y], L, 99, 7, 0, 1);
+}
 const M = new Mesher(), DT = new Mesher(70); // DT: small trim, only drawn close by
 function gRoof(r, y, C) { const v = r.map(p => new T.Vector2(...p)); for (const [a, b, c] of T.ShapeUtils.triangulateShape(v, [])) M.tri([r[a][0], y, r[a][1]], [r[b][0], y, r[b][1]], [r[c][0], y, r[c][1]], [0, 1, 0], C, [0, 0], [0, 0], [0, 0], 1, 1, 7, 0, 1); }
 // buildBuildings(), roofs and landmarks are in town.js
@@ -322,7 +327,7 @@ function sign(text, fg, bg, plate) {
 }
 function board(s, x, y, z, nx, nz, w, h) { // facing normal (nx,nz)
   const rx = nz * w / 2, rz = -nx * w / 2, P = [[x - rx, y - h / 2, z - rz], [x + rx, y - h / 2, z + rz], [x + rx, y + h / 2, z + rz], [x - rx, y + h / 2, z - rz]], U = [[s.x, s.y - s.h], [s.x + s.w, s.y - s.h], [s.x + s.w, s.y], [s.x, s.y]];
-  for (const i of [0, 1, 2, 0, 2, 3]) { signM.p.push(...P[i]); signM.n.push(nx, 0, nz); signM.u.push(...U[i]); }
+  const lv = floorAt(x, z); for (const p of P) p[1] = onFloor(lv, p); for (const i of [0, 1, 2, 0, 2, 3]) { signM.p.push(...P[i]); signM.n.push(nx, 0, nz); signM.u.push(...U[i]); }
 }
 const shopAt = {}, placed = [], PLATES = [];
 function wallPlate(a, dx, dz, g, hw) { // in tight streets the nameplate is screwed to the wall, clear of any shopfront

@@ -40,7 +40,7 @@ function dressSurfaces() {
   }
 }
 // pavements, kerbs, corners and road paint laid over the flat ground: aP.x 0 tarmac, 1 slabs, 2 kerb stone, 3 white paint, 4 iron, 5 yellow; aP.y shade
-const paveMat = OFF ? null : addGL(withTex(patch(new T.MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), [['vec2', 'aP']], 'v_aP=aP;', `{float k=v_aP.x;vec2 p=v_W.xz;vec3 c=vec3(.1);float far=smoothstep(.02,.35,fwidth(p.x)+fwidth(p.y));{bool sl=k>.5&&k<1.5;look(sl&&dot(p,p)<=129600.?9:8,p*(sl?1.6:1.3));}
+const paveMat = OFF ? null : addGL(withTex(patch(new T.MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, ...(HILLS ? { stencilWrite: true, stencilRef: 1, stencilZPass: T.ReplaceStencilOp } : {}) }), [['vec2', 'aP']], 'v_aP=aP;', `{float k=v_aP.x;vec2 p=v_W.xz;vec3 c=vec3(.1);float far=smoothstep(.02,.35,fwidth(p.x)+fwidth(p.y));{bool sl=k>.5&&k<1.5;look(sl&&dot(p,p)<=129600.?9:8,p*(sl?1.6:1.3));}
   if(k<.5){c=vec3(.075);tarmac(p,c,far);}else if(k<1.5){c=vec3(.38);slabs(p,c,far);}else if(k<2.5){c=vec3(.36,.35,.33)*(.8+.4*vn(p*2.3))*(.92+.16*h21(floor(p*40.)));rgh=.8;}else if(k<3.5){c=mix(vec3(.13),vec3(.6,.6,.57),.35+.65*smoothstep(.25,.6,vn(p*7.)*.55+vn(p*23.)*.45));}else if(k<4.5)c=vec3(.05,.046,.043)*(.7+.6*vn(p*9.));else if(k<5.5)c=vec3(.5,.36,.1);else{c=k<6.5?vec3(.3,.09,.07):vec3(.46,.38,.25);vec2 q=fract(p/.066)-.5;c*=mix(.82+.5*smoothstep(.4,.2,length(q)),1.,far)*step(.03,fract(p.x/.4))*step(.03,fract(p.y/.4))+.02;}
   c*=v_aP.y;c*=1.-.4*uWet;refl=uWet*.15;diffuseColor.rgb=c;}`)), [], SURF_ROAD);
 
@@ -139,7 +139,7 @@ function planTown() { for (const r of roads) if (r.w) for (let i = 1; i < r.p.le
 function* makeSquare(t) { // stops for breath after every wall and every row, so the work can be spread over many frames
   const X0 = t.i * CELL, Z0 = t.j * CELL, has = (x, z) => x >= X0 && x < X0 + CELL && z >= Z0 && z < Z0 + CELL, cx = X0 + CELL / 2, cz = Z0 + CELL / 2, r = CELL / 2 - .01, L = [[], [], []]; tB = new Bit(RB.n); tG = new Bit(RG.n); tP = new Bit([['aP', 2]]);
   WGRID.near(cx, cz, r, w => L[0].push(w)); PLOTS.near(cx, cz, r, p => { if (has(p.c[0], p.c[1])) L[1].push(p); }); POTS.near(cx, cz, r, p => { if (has(p.x, p.z)) L[2].push(p); });
-  for (const w of L[0]) { dressWall(w, has); yield; } for (const p of L[1]) { layPlot(p); yield; } for (const p of L[2]) { turned(p.x, p.z, [[.16, p.y], [.125, p.y + .3], [.16, p.y + .34], [.15, p.y + .42]], p.hs > .5 ? '#a4583c' : '#b89a72', 8, tB); if (p.tv) mast(p); }
+  for (const w of L[0]) { LV = w.lv; dressWall(w, has); LV = null; yield; } for (const p of L[1]) { layPlot(p); yield; } for (const p of L[2]) { LV = p.lv; turned(p.x, p.z, [[.16, p.y], [.125, p.y + .3], [.16, p.y + .34], [.15, p.y + .42]], p.hs > .5 ? '#a4583c' : '#b89a72', 8, tB); if (p.tv) mast(p); LV = null; }
   const add = m => { if (m) { m.visible = false; scene.add(m); t.m.push(m); } }; yield; add(bitMesh(tB, RB.n, realMat, 0)); yield; add(bitMesh(tG, RG.n, glassMat, 0)); yield* laySquare(t); yield; add(bitMesh(tP, [['aP', 2]], paveMat, 0)); tB = tG = tP = null; t.built = true; t.shown = 0;
 }
 let JOB = null, JOBB = null; // the square being built, and its half-finished pieces
@@ -166,7 +166,7 @@ if (!OFF) {
   dressSurfaces(); const grass1 = buildGrass; buildGrass = () => { grass1(); addGL(grassIM.material, [['float refl=0.,thru=0.;', 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),.25)*vec3(.72,.66,.62);float refl=0.,thru=0.;']]); };
   const leaf1 = buildLeafMats, tame = ['float refl=0.,thru=0.;', 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),.28)*vec3(.8,.74,.74);float refl=0.,thru=0.;']; buildLeafMats = () => { leaf1(); addGL(cardMat, [tame]); addGL(stripMat, [tame]); }; addGL(leafMat, [tame]);
   const build1 = buildBuildings, lift1 = lift, fx1 = stepFx, stack1 = stack;
-  stack = (x, z, a, y0, y1, C, big) => { stack1(x, z, a, y0, y1, C, big); const c = Math.cos(a), s = Math.sin(a), h = Math.abs(Math.sin(x * 12.7 + z * 3.3)); (big ? [-.3, 0, .3] : [-.18, .18]).forEach((v, i) => { const X = x - v * s, Z = z + v * c; POTS.add(X, Z, X, Z, { x: X, z: Z, y: y1, hs: h, tv: !i && h > .6 }); }); };
+  stack = (x, z, a, y0, y1, C, big) => { stack1(x, z, a, y0, y1, C, big); const c = Math.cos(a), s = Math.sin(a), h = Math.abs(Math.sin(x * 12.7 + z * 3.3)); (big ? [-.3, 0, .3] : [-.18, .18]).forEach((v, i) => { const X = x - v * s, Z = z + v * c; POTS.add(X, Z, X, Z, { x: X, z: Z, y: y1, hs: h, tv: !i && h > .6, lv: LV }); }); };
   buildBuildings = () => { const t0 = performance.now(); build1(); const t1 = performance.now(); planTown(); console.info('town plan', t1 - t0 | 0, performance.now() - t1 | 0, WALLS.length, GIVE.length); };
   lift = (x, z) => { if (inside(x, z)) return lift1(x, z); const t = TILES.get(Math.floor(x / CELL) + ',' + Math.floor(z / CELL)); return t ? sampT(t, x, z) : 0; };
   stepFx = dt => { fx1(dt); if (!P.home) stepTown(false); };

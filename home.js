@@ -56,7 +56,7 @@ function homeGeo() {
 }
 function buildHome() {
   homeM = new T.Mesh(homeGeo(), new T.MeshBasicMaterial({ vertexColors: true, fog: false })); homeM.position.set(HOME.x, 0, HOME.z); homeM.rotation.y = Math.atan2(HOME.nx, HOME.nz); homeM.visible = false; scene.add(homeM);
-  const tv = homeM.tv = new T.Mesh(new T.PlaneGeometry(1, .56), new T.MeshBasicMaterial({ color: '#0c0f14', fog: false })); tv.position.set(-2.1, .86, 3.37); tv.rotation.y = Math.PI; homeM.add(tv);
+  const tv = homeM.tv = new T.Mesh(new T.PlaneGeometry(1, .56), new T.MeshBasicMaterial({ color: '#0c0f14', fog: false })); tv.position.set(-2.1, .86, 3.37); tv.rotation.y = Math.PI; homeM.add(tv); levelRoom(homeM);
   homeSh = new T.Mesh(new T.CircleGeometry(.36, 20), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .3, depthWrite: false, fog: false })); homeSh.rotation.x = -Math.PI / 2; homeSh.visible = false; scene.add(homeSh);
   // health packs: beside the pavements, well spread out
   for (const gap of [150, 105]) for (const r of roads) { if (PACKS.length > 38 || r.priv || r.c > 3 || !paved(r)) continue; for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i], L = hyp(b[0] - a[0], b[1] - a[1]); if (L < 5) continue; const nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L; for (const g of [1, -1]) { const o = HW[r.c] + 1.3, x = (a[0] + b[0]) / 2 + nx * o * g, z = (a[1] + b[1]) / 2 + nz * o * g; if (hyp(x, z) > (gap > 120 ? 1150 : 420) || PACKS.some(p => hyp(p.x - x, p.z - z) < gap) || onRoad(x, z, .5) || nearRail(x, z) < 6 || inWater(x, z)) continue; if (collide({ x, z }, .7, 0) || buildingAt(x, z) || KEEPOUT.some(k => hyp(k[0] - x, k[1] - z) < 7)) continue; PACKS.push({ x, z, t: 0 }); break; } } }
