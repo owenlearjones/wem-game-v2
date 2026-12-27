@@ -181,7 +181,7 @@ function buildGround() {
   for (const a of [gp, gc, ga]) for (let i = 0, j = a.length - 9; i < j; i += 9, j -= 9) for (let k = 0; k < 9; k++) { const t = a[i + k]; a[i + k] = a[j + k]; a[j + k] = t; }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(gp, 3)); g.setAttribute('color', new T.Float32BufferAttribute(gc, 3)); g.setAttribute('aG', new T.Float32BufferAttribute(ga, 3));
   const n = new Float32Array(gp.length); for (let i = 1; i < n.length; i += 3) n[i] = 1; g.setAttribute('normal', new T.BufferAttribute(n, 3));
-  const m = new T.Mesh(g, groundMat); m.receiveShadow = true; m.renderOrder = 50; m.frustumCulled = false; return m;
+  freed(g); gp.length = gc.length = ga.length = 0; const m = new T.Mesh(g, groundMat); m.receiveShadow = true; m.renderOrder = 50; m.frustumCulled = false; return m;
 }
 function offsetLine(p, o) { return p.map((b, i) => { const a = p[Math.max(0, i - 1)], c = p[Math.min(p.length - 1, i + 1)], dx = c[0] - a[0], dz = c[1] - a[1], l = hyp(dx, dz) || 1; return [b[0] + dz / l * o, b[1] - dx / l * o]; }); }
 
@@ -254,7 +254,7 @@ function gRoof(r, y, C) { const v = r.map(p => new T.Vector2(...p)); for (const 
 
 // ---------- hedges, walls, fences ----------
 const leafMat = patch(new T.MeshLambertMaterial({ vertexColors: true }), [['vec3', 'lp', 1]], '#ifdef USE_INSTANCING\nv_lp=position*2.+instanceMatrix[3].xyz;\n#else\nv_lp=position;\n#endif', 'diffuseColor.rgb*=(.5+.75*vn(v_lp.xz*2.3+v_lp.y*3.1)*(.6+.8*vn(v_lp.xy*7.+v_lp.z*5.)))*mix(.55,1.,smoothstep(-.2,1.2,v_W.y));thru=.2;');
-const leafM = new Mesher(), hedgeTrees = [];
+const leafM = new Mesher(440), hedgeTrees = [];
 function hedge(a, b, h, hw) { hedgeCards(a, b, h, hw); leafM.strip(a, b, hw, 0, h, pick([col('#3f6428'), col('#476c2b'), col('#38592a')], R()), 7, 0, 0); addSeg(solidG, a, b, { h, t: 'h', w: hw }); }
 function buildBarriers() {
   if (MAP2) { realBarriers(barrier); return; }
@@ -285,6 +285,12 @@ function treeGeos(q) { const L = leafC('#35521f', '#7ea044', 2, 8.5), D = leafC(
   merge([[cyl(.14, .24, 3, 6), '#7a705f', [0, 1.5, 0]], [blob(1.5, q, 2), L, [0, 3.8, 0], [0, 0, 0], [1, 1.3, 1]], [blob(1.25, q, 4), L, [.3, 6, .1], [0, 0, 0], [1, 1.35, 1]]]),
   merge([[cyl(.16, .24, 2, 6), '#5b4636', [0, 1, 0]], [new T.ConeGeometry(2, 3.6, 8), D, [0, 3, 0]], [new T.ConeGeometry(1.55, 3.2, 8), D, [0, 5, 0]], [new T.ConeGeometry(1, 2.8, 8), D, [0, 7, 0]]]),
   merge([[blob(.9, q, 6), leafC('#33521f', '#6c9140', 0, 1.6), [0, .6, 0]]])]; }
+function farGrove(list) { // every distant tree in one area as a single shape, whatever its kind, so it takes one drawing instead of four
+  let n = 0; const G = list.map(([im, g]) => { g = g.index ? g.toNonIndexed() : g; n += g.attributes.position.count * im.count; return [im, g]; }), P = new Float32Array(n * 3), N = new Int8Array(n * 4), C = new Float32Array(n * 3); let k = 0;
+  for (const [im, g] of G) { const p = g.attributes.position, q = g.attributes.normal, c = g.attributes.color, M4 = im.instanceMatrix.array, K = im.instanceColor.array; for (let i = 0; i < im.count; i++) { const o = i * 16, e = [0, 4, 8].map(j => M4[o + j] ** 2 + M4[o + j + 1] ** 2 + M4[o + j + 2] ** 2);
+    for (let v = 0; v < p.count; v++, k++) { const x = p.getX(v), y = p.getY(v), z = p.getZ(v), a = q.getX(v) / e[0], b = q.getY(v) / e[1], d = q.getZ(v) / e[2]; let l = 0; const m = []; for (let j = 0; j < 3; j++) { P[k * 3 + j] = M4[o + j] * x + M4[o + 4 + j] * y + M4[o + 8 + j] * z + M4[o + 12 + j]; m[j] = M4[o + j] * a + M4[o + 4 + j] * b + M4[o + 8 + j] * d; l += m[j] ** 2; } l = Math.sqrt(l) || 1; for (let j = 0; j < 3; j++) N[k * 4 + j] = Math.round(m[j] / l * 127); C[k * 3] = c.getX(v) * K[i * 3]; C[k * 3 + 1] = c.getY(v) * K[i * 3 + 1]; C[k * 3 + 2] = c.getZ(v) * K[i * 3 + 2]; } } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 4, true)); g.setAttribute('color', new T.BufferAttribute(C, 3)); return new T.Mesh(freed(g), leafMat);
+}
 function farTrees() { const L = leafC('#35521f', '#7ea044', 2, 8.5), D = leafC('#2c4a24', '#54803a', 1, 9), t = [cyl(.2, .3, 3.6, 4), '#5b4a3a', [0, 1.8, 0]]; return [ // the same trees seen from far off
   merge([t, [blob(2.7, 0, 1), L, [.2, 5.2, 0]], [blob(1.9, 0, 7), L, [-.2, 7, .2]]]), merge([t, [blob(1.4, 0, 2), L, [0, 5.4, 0], [0, 0, 0], [1, 2, 1]]]),
   merge([[new T.ConeGeometry(2, 7.4, 6), D, [0, 4.7, 0]]]), merge([[blob(.9, 0, 6), leafC('#33521f', '#6c9140', 0, 1.6), [0, .6, 0]]])]; }
@@ -299,9 +305,10 @@ function buildTrees(scene) {
   if (!real) for (const [x, z] of hedgeTrees) put(x + R() - .5, z + R() - .5, R() < .8 ? 0 : 1, .8 + R() * .7);
   const scatter = (r, per, kf, max = 400) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, z] of r) { a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, z); d = Math.max(d, z); } const n = Math.min(max * 3, (c - a) * (d - b) / per); for (let i = 0; i < n; i++) { const x = lerp(a, c, R()), z = lerp(b, d, R()); if (inPoly(r, x, z)) { const k = kf(), s = .7 + R() * .6; if (!real || k === 3) put(x, z, k, s); } } };
   for (const a of areas) if (a.k === 'wood') scatter(a.r, 48, () => R() < .62 ? 0 : R() < .5 ? 1 : R() < .6 ? 2 : 3); else if (a.k === 'scrub') scatter(a.r, 30, () => R() < .15 ? 1 : 3); else if (a.k === 'park' || a.k === 'cemetery') scatter(a.r, 700, () => R() < .7 ? 0 : 2); else if (a.k === 'residential') scatter(a.r, 330, () => { const q = R(); return q < .55 ? 3 : q < .8 ? 1 : q < .92 ? 0 : 2; }, 120); else if (a.k === 'garden' || a.k === 'allotments') scatter(a.r, 60, () => 3);
-  const ch = new Map(), geos = [0, 1, 2, 3].map(k => cardTree(k, 40 + k)), far = OFF ? treeGeos(0) : farTrees(), m = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), c = new T.Color();
+  const cells = new Map(), ch = new Map(), geos = [0, 1, 2, 3].map(k => cardTree(k, 40 + k)), far = OFF ? treeGeos(0) : farTrees(), m = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), c = new T.Color();
   for (const s of spots) { const k = Math.floor(s[0] / 260) + ',' + Math.floor(s[1] / 260) + ',' + s[2]; if (!ch.has(k)) ch.set(k, []); ch.get(k).push(s); }
-  for (const l of ch.values()) { const im = new T.InstancedMesh(geos[l[0][2]], cardMat, l.length); l.forEach(([x, z, , s, sy], i) => { m.compose(new T.Vector3(x, -.05, z), q.setFromAxisAngle(up, R() * 6.28), new T.Vector3(s, sy || s * (.9 + R() * .25), s)); im.setMatrixAt(i, m); im.setColorAt(i, c.setHSL(.2 + R() * .06, .3, .72 + R() * .25)); }); im.receiveShadow = true; im.computeBoundingSphere(); im.cx = Math.floor(l[0][0] / 260) * 260 + 130; im.cz = Math.floor(l[0][1] / 260) * 260 + 130; const lo = im.lo = new T.InstancedMesh(far[l[0][2]], leafMat, l.length); lo.instanceMatrix = im.instanceMatrix; lo.instanceColor = im.instanceColor; lo.boundingSphere = im.boundingSphere; scene.add(im, lo); treeChunks.push(im); }
+  for (const l of ch.values()) { const im = new T.InstancedMesh(geos[l[0][2]], cardMat, l.length); l.forEach(([x, z, , s, sy], i) => { m.compose(new T.Vector3(x, -.05, z), q.setFromAxisAngle(up, R() * 6.28), new T.Vector3(s, sy || s * (.9 + R() * .25), s)); im.setMatrixAt(i, m); im.setColorAt(i, c.setHSL(.2 + R() * .06, .3, .72 + R() * .25)); }); im.receiveShadow = true; im.computeBoundingSphere(); im.cx = Math.floor(l[0][0] / 260) * 260 + 130; im.cz = Math.floor(l[0][1] / 260) * 260 + 130; scene.add(im); treeChunks.push(im); const ck = im.cx + ',' + im.cz; if (!cells.has(ck)) cells.set(ck, []); cells.get(ck).push([im, far[l[0][2]]]); }
+  for (const l of cells.values()) { const lo = farGrove(l); scene.add(lo); for (const [im] of l) im.lo = lo; }
   return spots.length;
 }
 
