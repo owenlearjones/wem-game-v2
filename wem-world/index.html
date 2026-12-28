@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Wem World</title>
+<meta name="claude:search" content="Wem World, a free-roaming 3D browser game set in the market town of Wem, Shropshire, built from real street map data. Explore on foot or by car, go inside the shops, pubs and takeaways, ride the fairground rides and play the stalls at the carnival on the recreation ground.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--plum:#4b1340;--pea:#ff5c9e;--plate:#fbfaf6;--ink:#1c1319}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#a9c6da;color:var(--ink);font:500 16px/1.45 Overpass,"Gill Sans","Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:700 16px/1 Overpass,"Gill Sans",sans-serif;color:inherit;min-height:44px;border:0;border-radius:6px;cursor:pointer;padding:4px 18px 0}
+button:focus-visible{outline:3px solid var(--pea);outline-offset:3px}
+[hidden]{display:none!important}
+.hud{position:fixed;pointer-events:none;z-index:2}
+#stats{top:14px;left:14px;display:flex;gap:18px;flex-wrap:wrap;background:var(--plum);color:#fff;border-radius:6px;padding:9px 14px 6px;font-weight:700;max-width:calc(100vw - 90px)}
+#stats small{font-size:inherit}@media(max-width:430px){#sTime{display:none}}@media(max-width:700px){#title{background:linear-gradient(to top,#33092bf0,#4b1340cc 65%,#4b134073)!important}}
+#stats i{display:inline-block;width:13px;height:13px;border-radius:50% 50% 50% 10%;background:var(--pea);margin-right:7px;vertical-align:-1px}
+#place{left:14px;bottom:14px;width:190px}
+#mini{width:190px;height:190px;border-radius:50%;display:block;border:4px solid var(--plate);background:#b9cf97;pointer-events:auto;cursor:pointer;touch-action:none}
+#plate{margin-top:8px;background:var(--plate);border:2px solid var(--ink);border-radius:4px;font-weight:900;text-align:center;padding:7px 8px 3px;line-height:1.1;text-transform:uppercase;font-size:15px}
+#speed{right:22px;bottom:18px;color:#fff;font-weight:900;font-size:58px;line-height:1;text-shadow:0 2px 10px #0009;text-align:right}
+#speed small{display:block;font-size:15px;font-weight:700}
+#prompt{left:50%;bottom:92px;transform:translateX(-50%);background:var(--plate);border-radius:6px;padding:9px 16px 6px;font-weight:700;text-align:center;max-width:min(520px,90vw)}
+#prompt b{background:var(--plum);color:#fff;border-radius:4px;padding:4px 9px 1px;margin-right:9px}
+#job{top:66px;left:14px;background:var(--plate);border-radius:6px;padding:7px 12px 4px;font-weight:700;font-size:14px;line-height:1.25;max-width:min(320px,60vw)}
+#job{display:flex;gap:10px;align-items:center}#job button{pointer-events:auto;flex:none;min-height:0;width:34px;height:34px;padding:3px 0 0;margin:-3px -6px 0 0;border-radius:50%;background:var(--plum);color:#fff;font-size:15px;touch-action:none}
+#job b{font-weight:900;margin-right:8px;font-variant-numeric:tabular-nums;color:var(--plum)}
+#toast{top:21%;left:50%;transform:translateX(-50%);width:min(560px,90vw);text-align:center;color:#fff;text-shadow:0 2px 12px #000c,0 0 3px #000a;transition:opacity .35s;opacity:0}
+#toast h2{margin:0;font-weight:900;font-size:28px;line-height:1.1}#toast p{margin:5px 0 0;font-size:16px}
+#speech{transform:translate(-50%,-100%);background:#fff;border-radius:12px;padding:9px 14px 6px;max-width:260px;font-size:15px;line-height:1.3;left:0;top:0}
+#heat{left:50%;bottom:150px;transform:translateX(-50%);background:#1d3f9e;color:#fff;border-radius:6px;padding:9px 16px 6px;font-weight:700;text-align:center;max-width:90vw}
+#talk{position:fixed;inset:0;z-index:4;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:linear-gradient(to top,#0009,#0000 60%)}
+#talk>div{background:var(--plate);border-radius:8px;padding:20px 22px 18px;width:min(640px,100%);max-height:80vh;overflow:auto}
+#tWho{display:block;font-weight:900;font-size:22px;color:var(--plum)}#tSay{margin:4px 0 16px;font-size:19px}
+#tBtn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:9px}#tBtn button{background:var(--plum);color:#fff;text-align:left;padding:11px 16px 8px;line-height:1.25}#tBtn small{display:block;font-weight:500;font-size:14px;opacity:.85}
+#open{position:fixed;z-index:3;top:14px;right:14px;background:var(--plate)}
+.sheet{position:fixed;inset:0;z-index:5}
+#title{display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,5vw,64px);background:linear-gradient(to top,#33092be8 0,#4b134099 38%,#4b134000 72%);color:#fff}
+#title h1{font-size:clamp(110px,25vw,270px);line-height:.72;margin:0 0 0 -.05em;font-weight:900;letter-spacing:-.05em}
+#title h1 span{font-size:.42em;letter-spacing:-.03em;display:inline-block}#title p{font-size:19px;max-width:33em;margin:20px 0 22px}
+#title .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.go{background:var(--pea);color:#2b0522;font-size:20px;min-height:54px;padding:5px 30px 0}
+.ghost{background:#ffffff26;color:#fff}
+#credit{font-size:13px;margin-top:18px;opacity:.85}#credit a{color:inherit}
+#pause{background:var(--plum);color:#fff;overflow:auto;padding:clamp(16px,4vw,48px)}
+#pause .in{max-width:1000px;margin:auto}
+#pause h2{font-size:42px;font-weight:900;margin:0 0 16px;line-height:1}
+#pause .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:30px 44px}
+#pause h3{margin:0 0 8px;font-size:20px;color:#ffb3d1}
+#pause dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px}#pause dt{font-weight:900}#pause dd{margin:0}
+#pause .row{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+#pause .row button{background:#ffffff26}#pause .row .go{background:var(--pea);min-height:44px;font-size:16px}
+#pause .cols>div>*+h3{margin-top:24px}
+.sets button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:14px;text-align:left;background:#ffffff1c;margin-bottom:9px;padding:11px 14px 8px;line-height:1.3}.sets small{display:block;font-weight:500;font-size:14px;opacity:.85}.sets i{font-style:normal;flex:none;min-width:54px;text-align:center;border-radius:20px;padding:7px 11px 4px;background:#0005}.sets [aria-checked=true] i{background:var(--pea);color:#2b0522}
+#tSet{max-width:520px;margin-top:14px}#tSet button{background:#1c1319b3}
+#fade{inset:0;opacity:0;background:#120a10}#hurt{inset:0;opacity:0;background:radial-gradient(#0000 45%,#b3121fcc)}
+#key{position:absolute;right:14px;bottom:14px;margin:0;background:var(--plate);border-radius:6px;padding:10px 14px 6px;font-size:14px;font-weight:700;line-height:1.55;pointer-events:none}#key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.qs button{display:block;width:100%;text-align:left;background:#ffffff1c;margin-bottom:9px;padding:12px 14px 9px;line-height:1.35;font-weight:500}
+.qs button b{display:block;font-size:17px}
+#map{background:#93b06f}#map canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#maptop{position:absolute;left:14px;top:14px;right:14px;display:flex;gap:10px;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#maptop p{margin:0;background:var(--plate);border-radius:6px;padding:10px 14px 7px;max-width:420px}#maptop button{pointer-events:auto;background:var(--plum);color:#fff;flex:none}#maptop div{display:flex;flex-direction:column;gap:8px;align-items:stretch;flex:none}#maptop #wayX{background:var(--pea);color:#2b0522}
+#pick{position:absolute;left:14px;bottom:14px;background:var(--plate);border-radius:6px;padding:14px;max-width:340px}
+#pick h3{margin:0}#pick p{margin:6px 0 12px}#pick button{background:var(--plum);color:#fff;margin-right:8px}
+#touch{position:fixed;inset:0;z-index:2;pointer-events:none}
+#stick{position:absolute;left:30px;bottom:34px;width:130px;height:130px;border-radius:50%;background:#ffffff30;border:2px solid #ffffff70}
+#nub{position:absolute;left:38px;top:38px;width:50px;height:50px;border-radius:50%;background:#fff}
+#pads{position:absolute;right:16px;bottom:92px;display:grid;grid-template-columns:64px 64px;gap:10px}
+#pads button{pointer-events:auto;width:64px;height:64px;border-radius:50%;padding:4px 0 0;background:#fffd;font-size:14px;touch-action:none}
+.off{display:none!important}
+.touching #prompt{pointer-events:auto;cursor:pointer;background:var(--pea);color:#2b0522;padding:13px 20px 9px;touch-action:none}
+.touching #place{bottom:auto;top:62px;width:104px}.touching #mini{width:104px;height:104px;border-width:3px}.touching #plate{font-size:11px;padding:5px 5px 2px;margin-top:5px;border-width:1px}.touching #job{top:66px;left:128px;font-size:13px;max-width:min(300px,calc(100vw - 142px))}.touching #speed{bottom:18px;font-size:44px}
+.touching #prompt{bottom:26px;max-width:calc(100vw - 370px)}.touching #heat{bottom:86px;max-width:calc(100vw - 370px)}
+@media(max-width:700px){#toast h2{font-size:23px}#toast p{font-size:15px}#stats{gap:11px;font-size:14px;padding:8px 11px 5px}#sLand,#sBank,#sCash small{display:none}.touching #prompt{bottom:250px;max-width:calc(100vw - 28px)}.touching #heat{bottom:310px;max-width:calc(100vw - 28px);font-size:14px;padding:7px 12px 4px}}
+.drv,.driving [data-k=ShiftLeft],.driving [data-k=Space]{display:none}.driving .drv{display:block}
+.touching.driving #stick{width:158px;height:76px;border-radius:38px;left:14px;bottom:46px}.touching.driving #nub{left:52px;top:11px}.touching.driving #speed{right:auto;left:24px;bottom:136px;font-size:36px;text-align:left}
+.driving #stick:before,.driving #stick:after{content:'';position:absolute;top:28px;border:8px solid transparent}.driving #stick:before{left:4px;border-right-color:#fff}.driving #stick:after{right:4px;border-left-color:#fff}
+.touching.driving #pads{grid-template-columns:78px 92px;align-items:end;justify-items:center;bottom:38px}.touching.driving #pads .drv{width:78px;height:78px;font-size:15px}.touching.driving #pads [data-k=KeyW]{width:92px;height:92px;font-size:21px}
+@media(max-width:760px){body:not(.touching) #prompt{left:218px;right:14px;transform:none;bottom:24px;max-width:none}body:not(.touching) #heat{left:218px;right:14px;transform:none;bottom:82px;max-width:none}}
+@media(max-height:460px){.touching #stick{width:110px;height:110px;bottom:16px}.touching #nub{left:28px;top:28px}.touching #pads{bottom:14px;right:86px}.touching #speed{bottom:14px;right:14px;font-size:32px}.touching #mini{width:84px;height:84px}.touching #place{width:84px}.touching #job{left:108px}.touching #toast{top:26%}}
+#mWho{font-size:16px;margin:0 0 14px;opacity:.9}#mWho:empty{display:none}
+#title .row{max-width:520px}#title .row button{flex:1 1 200px}#help{margin:16px 0 0;max-width:560px;background:#1c1319b3;border-radius:6px;padding:14px 16px 10px;font-size:15px}
+#look{display:flex;align-items:stretch;justify-content:flex-end;touch-action:none;cursor:grab}
+#lPanel{width:400px;background:var(--plate);display:flex;flex-direction:column;cursor:auto;touch-action:auto;padding:22px 22px 18px;gap:14px}
+#lPanel h2{margin:0;font-size:28px;font-weight:900;line-height:1}#lForm{display:flex;gap:10px;align-items:end}#lForm label{flex:1;font-weight:700;font-size:14px}
+#lName{display:block;width:100%;margin-top:3px;font:700 18px/1 Overpass,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--plum);border-radius:6px;padding:12px 12px 8px;-webkit-user-select:text;user-select:text}
+#lTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#lSex{display:grid;grid-template-columns:1fr 1fr;gap:6px}#lSex button,#lTabs button,.opts button{background:#ece7e6;padding:4px 12px 0}#lPanel button[aria-pressed=true]{background:var(--plum);color:#fff}
+#lBody{flex:1;overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y;padding:3px}#lBody fieldset{border:0;padding:0;margin:0 0 16px}#lBody legend{font-weight:700;padding:0;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:7px}.opts .sw{width:44px;height:44px;padding:0;border-radius:50%;background:var(--c)!important;border:2px solid #0003}.opts .sw[aria-pressed=true]{outline:3px solid var(--plum);outline-offset:2px}
+#lRand{background:#ece7e6}#lEnd{display:flex;gap:10px}#lEnd button{flex:1}#lEnd .go{flex:2;min-height:50px;font-size:18px}#lBack{background:#ece7e6}
+@media(max-width:759px){#look{align-items:flex-end}#lPanel{width:100%;height:54%;padding:14px 14px 12px;gap:9px;border-radius:12px 12px 0 0}#lPanel h2{display:none}#lForm label{display:flex;align-items:center;gap:10px}#lName{margin:0;padding:9px 10px 6px}#lBody fieldset{margin-bottom:11px}}
+@media(max-height:460px){#title h1{font-size:80px}#title p{display:none}#lPanel{gap:8px;padding:12px 16px}#lPanel h2{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-height:460px){.touching.driving #stick{bottom:26px}.touching.driving #pads{right:16px;bottom:16px}.touching.driving #speed{right:auto;left:50%;transform:translateX(-50%);bottom:14px;text-align:center}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D view of Wem"></canvas>
+<div class="hud" id="stats" hidden><span><i></i><span id="sPea">0 / 40</span></span><span id="sLand">0 / 0 places</span><span id="sCash">£0<small> cash</small></span><span id="sBank">Bank £0</span><span id="sHp" aria-label="Health">♥ 100</span><span id="sEn">Food 80%</span><span id="sTime">10:00</span></div>
+<div class="hud" id="place" hidden><canvas id="mini" width="380" height="380" role="button" tabindex="0" aria-label="Open the map"></canvas><div id="plate">High Street</div></div>
+<div class="hud" id="hurt" aria-hidden="true"></div><div class="hud" id="fade" aria-hidden="true"></div>
+<div class="hud" id="speed" hidden><span>0</span><small>mph</small></div>
+<div class="hud" id="prompt" hidden></div>
+<div class="hud" id="job" hidden></div>
+<div class="hud" id="toast" role="status"><h2></h2><p></p></div>
+<div class="hud" id="speech" hidden></div>
+<div class="hud" id="heat" role="status" hidden></div>
+<div id="talk" role="dialog" aria-labelledby="tWho" aria-describedby="tSay" hidden><div><b id="tWho"></b><p id="tSay"></p><div id="tBtn"></div></div></div>
+<button id="open" hidden>Menu</button>
+<div id="touch" hidden><div id="stick"><div id="nub"></div></div><div id="pads"><button data-k="KeyE">Use</button><button data-k="ShiftLeft">Run</button><button data-k="Space">Jump</button><button data-k="KeyM">Map</button><button class="drv" data-k="KeyS">Brake</button><button class="drv" data-k="KeyW">Go</button></div></div>
+
+<section class="sheet" id="title">
+  <h1>Wem <span>World</span></h1>
+  <p>The town is real, street by street, and it is all yours. Wander, drive, nose round the shops, or head to the carnival on the rec.</p>
+  <div id="mWho"></div>
+  <div class="row"><button class="go" id="start" disabled>Loading the map…</button><button class="ghost" id="fresh" hidden>New game</button><button class="ghost" id="mLook" hidden>Your character</button><button class="ghost" id="mHelp" aria-expanded="false" aria-controls="help" hidden>How to play</button><button class="ghost" id="mSet" aria-expanded="false" aria-controls="tSet" hidden>Settings</button></div>
+  <div id="tSet" class="sets" hidden></div>
+  <div id="help" hidden><b>On a phone:</b> left thumb moves, right thumb looks around. In a car, slide your left thumb to steer and hold Go or Brake. Tap the small map to open the big one. Tap the pink button when it appears to talk, get in a car or sit down.<br><b>On a computer:</b> W A S D to move, mouse to look, Shift to run, Space to jump, E to talk or get in, M for the map, X to turn off a waypoint.<br><b>Money:</b> cash you carry can get lost if you are badly hurt. Pay it in at the machine outside the Co-op and it is safe.<br><b>Going inside:</b> walk up to the door of any pub, shop, cafe or barber and press E or Use. Then walk up to things to use them.<br><b>Carnival:</b> it is on the recreation ground, marked C on the map. Walk up to a ride or stall to have a go.<br><b>Health packs:</b> white boxes with a green cross, dotted round town. Each gives 50 health and comes back a minute and a half later.<br><b>Rolex:</b> the dog at your house on Lowe Hill Road. Press R, or use the menu, and he comes along with you.</div>
+  <div id="credit">Streets and buildings © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Building heights, roof shapes, sheds, hedges, walls and trees: contains public sector information licensed under the Open Government Licence v3.0, © Environment Agency (LiDAR). Distant hills: Terrain Tiles (Mapzen), including Environment Agency LiDAR and NASA/USGS SRTM. Surface scans: Poly Haven (CC0). Some passers-by: Microsoft Rocketbox (MIT). Business names are used only to set the scene. This is a fan-made game and none of them has endorsed it. The town centre, landmarks and many of the estates are based on listed building records and photographs, with some details estimated. Colours, doors and windows elsewhere are estimated, and people and cars are imagined. The colours and furniture inside the White Lion, Castle, Fox Inn, Tilley Raven and Warbling Tit follow photographs, as do some details in a few shops and cafes. Room layouts, the other insides, all games, menus, prices and conversations, and the carnival's layout are imagined.</div>
+</section>
+
+<section class="sheet" id="look" aria-label="Your character" hidden><div id="lPanel">
+  <h2>Your character</h2>
+  <form id="lForm"><label>Name <input id="lName" maxlength="12" autocomplete="off" spellcheck="false"></label><button type="button" id="lRand">Surprise me</button></form>
+  <div id="lSex" role="group" aria-label="Character"><button type="button" data-v="0">Man</button><button type="button" data-v="1">Woman</button></div>
+  <div id="lTabs"></div><div id="lBody"></div>
+  <div id="lEnd"><button id="lBack">Back</button><button class="go" id="lDone">Start playing</button></div>
+</div></section>
+
+<section class="sheet" id="pause" hidden><div class="in">
+  <h2>Paused</h2>
+  <div class="row"><button class="go" id="resume">Back to Wem</button><button id="bMap">Map</button><button id="bDog" hidden>Whistle for Rolex</button><button id="bLook">Change your look</button><button id="bFair">Take me to the carnival</button><button id="bHome">Take me to the High Street</button></div>
+  <div class="cols">
+    <div><h3>Things to do</h3><div class="qs" id="mainq"></div><h3>Odd jobs</h3><div class="qs" id="jobs"></div></div>
+    <div><h3>Settings</h3><div class="sets"></div><h3>Collectibles</h3><div class="qs" id="coll"></div></div>
+    <div><h3>Progress</h3><dl id="prog"></dl></div>
+    <div><h3>Controls</h3><dl>
+      <dt>W A S D</dt><dd>Walk or drive (arrow keys too)</dd><dt>Mouse</dt><dd>Look around. Click the view first, or drag</dd><dt>E</dt><dd>Get in or out, talk, sit down, start an odd job</dd><dt>Shift</dt><dd>Run</dd><dt>Space</dt><dd>Jump, climb over fences and hedges, or handbrake</dd><dt>C</dt><dd>Change camera</dd><dt>M</dt><dd>Map, waypoints and quick travel</dd><dt>X</dt><dd>Turn off your waypoint</dd><dt>H</dt><dd>Horn</dd><dt>, and .</dt><dd>Left and right indicators</dd><dt>R</dt><dd>Whistle for Rolex, or send him home</dd><dt>T</dt><dd>Skip three hours</dd><dt>Esc or P</dt><dd>Pause</dd></dl></div>
+  </div></div>
+</section>
+
+<section class="sheet" id="map" hidden><canvas id="big"></canvas>
+  <div id="maptop"><p>Tap anywhere to set a waypoint. Tap a place you have found to travel there. Drag to move, pinch or scroll to zoom.</p><div><button id="mapX">Close map</button><button id="wayX" hidden>Turn off waypoint</button></div></div>
+  <p id="key"><i style="background:#e0571c"></i>Wem Carnival<br><i style="background:#0f6b7a"></i>Odd jobs<br><i style="background:#ff5c9e"></i>Sweet peas<br><i style="background:#e0357e"></i>Your car<br><i style="background:#b07a08"></i>Your house<br><i style="background:#1f5fa8"></i>Cash and bank<br><i style="background:#1f9d55"></i>Health packs</p>
+  <div id="pick" hidden></div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="world.js?v=1"></script>
+<script src="survey.js?v=1"></script>
+<script src="hills.js?v=1"></script>
+<script src="free.js?v=1"></script>
+<script src="build.js?v=1"></script>
+<script src="roofs.js?v=1"></script>
+<script src="trees.js?v=1"></script>
+<script src="town.js?v=1"></script>
+<script src="fx.js?v=1"></script>
+<script src="people.js?v=1"></script>
+<script src="hero.js?v=1"></script>
+<script src="life.js?v=1"></script>
+<script src="home.js?v=1"></script>
+<script src="shops.js?v=5"></script>
+<script src="insides.js?v=4"></script>
+<script src="real.js?v=1"></script>
+<script src="wemhigh.js?v=1"></script>
+<script src="places.js?v=1"></script>
+<script src="everywhere.js?v=1"></script>
+<script src="streets.js?v=1"></script>
+<script src="lowehill.js?v=1"></script>
+<script src="school.js?v=1"></script>
+<script src="country.js?v=1"></script>
+<script src="perf.js?v=1"></script>
+<script src="vehicles.js?v=1"></script>
+<script src="streetlife.js?v=1"></script>
+<script src="sound.js?v=1"></script>
+<script src="play.js?v=4"></script>
+<script src="carnival.js?v=3"></script>
+<script src="game.js?v=2"></script>
+</body>
+</html>
