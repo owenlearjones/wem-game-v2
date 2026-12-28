@@ -17,7 +17,7 @@ function findPlaces() {
   for (const b of benches) { const o = spotOn(b.x, b.z, 22); if (o && !onTar(b.x + 1, b.z) && !onTar(b.x - 1, b.z) && !onTar(b.x, b.z + 1) && !onTar(b.x, b.z - 1)) PLACES.push({ k: 'bench', x: b.x + Math.sin(b.a) * .5, z: b.z + Math.cos(b.a) * .5, bx: b.x, bz: b.z, h: b.a, o }); }
   for (const [x, z] of W.bus) { const o = spotOn(x, z, 20); if (o) { const p = pavePt(seg(o.a, o.e), o.s, o.g); PLACES.push({ k: 'bus', x: p[0], z: p[1], h: Math.atan2(o.a.x + (o.e.to.x - o.a.x) * o.s / o.e.L - p[0], o.a.z + (o.e.to.z - o.a.z) * o.s / o.e.L - p[1]), o }); } }
 }
-const seg = (a, e) => ({ a, e, L: e.L, dx: (e.to.x - a.x) / e.L, dz: (e.to.z - a.z) / e.L, foot: e.r.c > 5, off: e.r.c > 5 ? .45 : e.hw + .95, hw: e.r.c > 5 ? 0 : e.hw });
+const seg = (a, e) => ({ a, e, L: e.L, dx: (e.to.x - a.x) / e.L, dz: (e.to.z - a.z) / e.L, foot: e.r.c > 5, off: e.r.c > 5 ? .45 : e.hw + (verged(e.r) ? 1.9 : .95), hw: e.r.c > 5 ? 0 : e.hw });
 const pavePt = (q, s, g) => [q.a.x + q.dx * s + q.dz * q.off * g, q.a.z + q.dz * s - q.dx * q.off * g];
 function walkRoute(o, d) { // the shortest way on foot, as a list of road pieces (a small A* search)
   if (o.e.to === d.e.to && o.a === d.a) return d.s >= o.s ? [seg(o.a, o.e)] : null; const G = new Map(), H = [], goal = d.e.to, goal2 = d.a, h = n => hyp(n.x - goal.x, n.z - goal.z), push = (n, g, from, e) => { const q = G.get(n); if (q && q.g <= g) return; G.set(n, { g, from, e }); const f = g + h(n); let i = H.length; H.push([f, n, g]); while (i) { const p = i - 1 >> 1; if (H[p][0] <= f) break; [H[i], H[p]] = [H[p], H[i]]; i = p; } };
