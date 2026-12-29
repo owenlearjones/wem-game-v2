@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Wem World</title>
-<meta name="claude:search" content="Wem World, a free-roaming 3D browser game set in the market town of Wem, Shropshire, built from real street map data. Explore on foot or by car, go inside the shops, pubs and takeaways, ride the fairground rides and play the stalls at the carnival on the recreation ground.">
+<meta name="claude:search" content="Wem World, a free-roaming 3D browser game set in the market town of Wem, Shropshire, built from real street map data. Explore on foot or by car, go inside the shops, pubs and takeaways, ride the fairground rides and play the stalls at the carnival on the recreation ground, slide down the flumes at an invented waterpark, and use the swings and slides in the parks.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap">
 <style>
@@ -118,20 +118,20 @@ button:focus-visible{outline:3px solid var(--pea);outline-offset:3px}
 <div class="hud" id="heat" role="status" hidden></div>
 <div id="talk" role="dialog" aria-labelledby="tWho" aria-describedby="tSay" hidden><div><b id="tWho"></b><p id="tSay"></p><div id="tBtn"></div></div></div>
 <button id="open" hidden>Menu</button>
-<div id="touch" hidden><div id="stick"><div id="nub"></div></div><div id="pads"><button data-k="KeyE">Use</button><button data-k="ShiftLeft">Run</button><button data-k="Space">Jump</button><button data-k="KeyM">Map</button><button class="drv" data-k="KeyS">Brake</button><button class="drv" data-k="KeyW">Go</button></div></div>
+<div id="touch" hidden><div id="stick"><div id="nub"></div></div><div id="pads"><button data-k="KeyE">Use</button><button data-k="ShiftLeft">Run</button><button data-k="Space">Jump</button><button data-k="KeyV">Vehicle</button><button class="drv" data-k="KeyS">Brake</button><button class="drv" data-k="KeyW">Go</button></div></div>
 
 <section class="sheet" id="title">
   <h1>Wem <span>World</span></h1>
-  <p>The town is real, street by street, and it is all yours. Wander, drive, nose round the shops, or head to the carnival on the rec.</p>
+  <p>The town is real, street by street, and it is all yours. Wander, ride, nose round the shops, play in the parks, or head for the carnival and the waterpark.</p>
   <div id="mWho"></div>
   <div class="row"><button class="go" id="start" disabled>Loading the map…</button><button class="ghost" id="fresh" hidden>New game</button><button class="ghost" id="mLook" hidden>Your character</button><button class="ghost" id="mHelp" aria-expanded="false" aria-controls="help" hidden>How to play</button><button class="ghost" id="mSet" aria-expanded="false" aria-controls="tSet" hidden>Settings</button></div>
   <div id="tSet" class="sets" hidden></div>
-  <div id="help" hidden><b>On a phone:</b> left thumb moves, right thumb looks around. In a car, slide your left thumb to steer and hold Go or Brake. Tap the small map to open the big one. Tap the pink button when it appears to talk, get in a car or sit down.<br><b>On a computer:</b> W A S D to move, mouse to look, Shift to run, Space to jump, E to talk or get in, M for the map, X to turn off a waypoint.<br><b>Money:</b> you can pay with cash or by card. Pay in or take out cash at the machine outside the Co-op.<br><b>Going inside:</b> walk up to the door of any pub, shop, cafe or barber and press E or Use. Then walk up to things to use them.<br><b>Carnival:</b> it is on the recreation ground, marked C on the map. Walk up to a ride or stall to have a go.<br><b>A home:</b> walk up to the front door of almost any house and press E or Use to move in. You can move again whenever you like. It is marked on the map.<br><b>A pet:</b> open the menu and tap Choose a pet. Yours follows you round, comes into shops and sniffs out sweet peas. Press R, or use the menu, to send it home or call it back.</div>
-  <div id="credit">Streets and buildings © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Building heights, roof shapes, sheds, hedges, walls and trees: contains public sector information licensed under the Open Government Licence v3.0, © Environment Agency (LiDAR). Distant hills: Terrain Tiles (Mapzen), including Environment Agency LiDAR and NASA/USGS SRTM. Surface scans: Poly Haven (CC0). Some passers-by: Microsoft Rocketbox (MIT). Business names are used only to set the scene. This is a fan-made game and none of them has endorsed it. The town centre, landmarks and many of the estates are based on listed building records and photographs, with some details estimated. Colours, doors and windows elsewhere are estimated, and people and cars are imagined. The colours and furniture inside the White Lion, Castle, Fox Inn, Tilley Raven and Warbling Tit follow photographs, as do some details in a few shops and cafes. Room layouts, the other insides, all games, menus, prices and conversations, and the carnival's layout are imagined.</div>
+  <div id="help" hidden><b>On a phone:</b> left thumb moves, right thumb looks around. In a car, slide your left thumb to steer and hold Go or Brake. Tap the small map to open the big one. Tap the pink button when it appears to talk, get in a car or sit down.<br><b>On a computer:</b> W A S D to move, mouse to look, Shift to run, Space to jump, E to talk or get in, V to choose a vehicle, M for the map, X to turn off a waypoint.<br><b>Vehicles:</b> tap Vehicle at the bottom right, or press V, and pick from bicycles, a moped, a quad bike, cars, vans, a tractor and emergency vehicles. It appears beside you, ready to go. You can still borrow parked cars.<br><b>Money:</b> you can pay with cash or by card. Pay in or take out cash at the machine outside the Co-op.<br><b>Going inside:</b> walk up to the door of any pub, shop, cafe or barber and press E or Use. Then walk up to things to use them.<br><b>Carnival:</b> it is on the recreation ground, marked C on the map. Walk up to a ride or stall to have a go.<br><b>A home:</b> walk up to the front door of almost any house and press E or Use to move in. You can move again whenever you like. It is marked on the map.<br><b>A pet:</b> open the menu and tap Choose a pet. Yours follows you round, comes into shops and sniffs out sweet peas. Press R, or use the menu, to send it home or call it back.</div>
+  <div id="credit">Streets and buildings © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Building heights, roof shapes, sheds, hedges, walls and trees: contains public sector information licensed under the Open Government Licence v3.0, © Environment Agency (LiDAR). Distant hills: Terrain Tiles (Mapzen), including Environment Agency LiDAR and NASA/USGS SRTM. Surface scans: Poly Haven (CC0). Some passers-by: Microsoft Rocketbox (MIT). Business names are used only to set the scene. This is a fan-made game and none of them has endorsed it. The town centre, landmarks and many of the estates are based on listed building records and photographs, with some details estimated. Colours, doors and windows elsewhere are estimated, and people and cars are imagined. The colours and furniture inside the White Lion, Castle, Fox Inn, Tilley Raven and Warbling Tit follow photographs, as do some details in a few shops and cafes. Room layouts, the other insides, all games, menus, prices and conversations, the carnival's layout, the waterpark and the equipment in the play areas are imagined. Wem's real swimming pool does not have a waterpark.</div>
 </section>
 
 <section class="sheet" id="petPick" aria-label="Your pet" hidden><div id="pPanel">
-  <h2>Your pet</h2>
+  <h2 id="pHead">Your pet</h2>
   <form id="pForm"><label>Name <input id="pName" maxlength="12" autocomplete="off" spellcheck="false"></label></form>
   <div id="pBody"></div>
   <div id="pEnd"><button id="pBack">Back</button><button class="go" id="pDone">Choose this pet</button></div>
@@ -146,19 +146,19 @@ button:focus-visible{outline:3px solid var(--pea);outline-offset:3px}
 
 <section class="sheet" id="pause" hidden><div class="in">
   <h2>Paused</h2>
-  <div class="row"><button class="go" id="resume">Back to Wem</button><button id="bMap">Map</button><button id="bDog" hidden>Whistle for your pet</button><button id="bPet">Choose a pet</button><button id="bHouse" hidden>Take me home</button><button id="bLook">Change your look</button><button id="bFair">Take me to the carnival</button><button id="bHome">Take me to the High Street</button></div>
+  <div class="row"><button class="go" id="resume">Back to Wem</button><button id="bMap">Map</button><button id="bDog" hidden>Whistle for your pet</button><button id="bVeh">Choose a vehicle</button><button id="bPet">Choose a pet</button><button id="bHouse" hidden>Take me home</button><button id="bLook">Change your look</button><button id="bFair">Take me to the carnival</button><button id="bSwim">Take me to the waterpark</button><button id="bHome">Take me to the High Street</button></div>
   <div class="cols">
     <div><h3>Things to do</h3><div class="qs" id="mainq"></div><h3>Odd jobs</h3><div class="qs" id="jobs"></div></div>
     <div><h3>Settings</h3><div class="sets"></div><h3>Collectibles</h3><div class="qs" id="coll"></div></div>
     <div><h3>Progress</h3><dl id="prog"></dl></div>
     <div><h3>Controls</h3><dl>
-      <dt>W A S D</dt><dd>Walk or drive (arrow keys too)</dd><dt>Mouse</dt><dd>Look around. Click the view first, or drag</dd><dt>E</dt><dd>Get in or out, talk, sit down, start an odd job</dd><dt>Shift</dt><dd>Run</dd><dt>Space</dt><dd>Jump, climb over fences and hedges, or handbrake</dd><dt>C</dt><dd>Change camera</dd><dt>M</dt><dd>Map, waypoints and quick travel</dd><dt>X</dt><dd>Turn off your waypoint</dd><dt>H</dt><dd>Horn</dd><dt>, and .</dt><dd>Left and right indicators</dd><dt>R</dt><dd>Whistle for your pet, or send it home</dd><dt>T</dt><dd>Skip three hours</dd><dt>Esc or P</dt><dd>Pause</dd></dl></div>
+      <dt>W A S D</dt><dd>Walk or drive (arrow keys too)</dd><dt>Mouse</dt><dd>Look around. Click the view first, or drag</dd><dt>E</dt><dd>Get in or out, talk, sit down, start an odd job</dd><dt>Shift</dt><dd>Run</dd><dt>Space</dt><dd>Jump, climb over fences and hedges, or handbrake</dd><dt>C</dt><dd>Change camera</dd><dt>V</dt><dd>Choose a vehicle</dd><dt>M</dt><dd>Map, waypoints and quick travel</dd><dt>X</dt><dd>Turn off your waypoint</dd><dt>H</dt><dd>Horn</dd><dt>, and .</dt><dd>Left and right indicators</dd><dt>R</dt><dd>Whistle for your pet, or send it home</dd><dt>T</dt><dd>Skip three hours</dd><dt>Esc or P</dt><dd>Pause</dd></dl></div>
   </div></div>
 </section>
 
 <section class="sheet" id="map" hidden><canvas id="big"></canvas>
   <div id="maptop"><p>Tap anywhere to set a waypoint. Tap a place you have found to travel there. Drag to move, pinch or scroll to zoom.</p><div><button id="mapX">Close map</button><button id="wayX" hidden>Turn off waypoint</button></div></div>
-  <p id="key"><i style="background:#e0571c"></i>Wem Carnival<br><i style="background:#0f6b7a"></i>Odd jobs<br><i style="background:#ff5c9e"></i>Sweet peas<br><i style="background:#e0357e"></i>Your car<br><i style="background:#b07a08"></i>Your house<br><i style="background:#1f5fa8"></i>Cash and bank</p>
+  <p id="key"><i style="background:#e0571c"></i>Wem Carnival<br><i style="background:#0f6b7a"></i>Odd jobs<br><i style="background:#ff5c9e"></i>Sweet peas<br><i style="background:#e0357e"></i>Your vehicle<br><i style="background:#b07a08"></i>Your house<br><i style="background:#1f5fa8"></i>Cash and bank</p>
   <div id="pick" hidden></div>
 </section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -169,15 +169,15 @@ button:focus-visible{outline:3px solid var(--pea);outline-offset:3px}
 <script src="build.js?v=3"></script>
 <script src="roofs.js?v=1"></script>
 <script src="trees.js?v=1"></script>
-<script src="town.js?v=1"></script>
+<script src="town.js?v=2"></script>
 <script src="fx.js?v=2"></script>
 <script src="people.js?v=2"></script>
-<script src="hero.js?v=1"></script>
-<script src="life.js?v=4"></script>
+<script src="hero.js?v=6"></script>
+<script src="life.js?v=5"></script>
 <script src="pets.js?v=2"></script>
-<script src="home.js?v=4"></script>
-<script src="shops.js?v=8"></script>
-<script src="insides.js?v=7"></script>
+<script src="home.js?v=5"></script>
+<script src="shops.js?v=9"></script>
+<script src="insides.js?v=8"></script>
 <script src="real.js?v=3"></script>
 <script src="wemhigh.js?v=2"></script>
 <script src="places.js?v=2"></script>
@@ -188,11 +188,14 @@ button:focus-visible{outline:3px solid var(--pea);outline-offset:3px}
 <script src="adams.js?v=1"></script>
 <script src="country.js?v=1"></script>
 <script src="perf.js?v=2"></script>
-<script src="vehicles.js?v=3"></script>
+<script src="vehicles.js?v=5"></script>
 <script src="streetlife.js?v=4"></script>
-<script src="sound.js?v=1"></script>
+<script src="sound.js?v=2"></script>
 <script src="play.js?v=5"></script>
 <script src="carnival.js?v=4"></script>
-<script src="game.js?v=6"></script>
+<script src="garage.js?v=3"></script>
+<script src="parks.js?v=3"></script>
+<script src="waterpark.js?v=4"></script>
+<script src="game.js?v=8"></script>
 </body>
 </html>

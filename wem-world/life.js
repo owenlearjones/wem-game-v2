@@ -37,10 +37,10 @@ let bumpT = -99; // when a car last knocked into you
 // ---------- your house ----------
 function upMenu() {
   const o = [], buy = (k, t, s) => { if (save.up.includes(k)) return; o.push({ t: `${t}, ${gbp(PRICE[k])}`, s, f: () => { if (!afford(PRICE[k])) { toast(`That costs ${gbp(PRICE[k])}`, `You have ${gbp(save.cash + save.bank)} altogether.`); return; } pay(PRICE[k]); save.up.push(k); if (k === 'kitchen') { homeM.geometry.dispose(); homeM.geometry = homeGeo(); levelRoom(homeM, true); } store(); hud(); chime(); toast(t, s); } }); }; buy('kitchen', 'Put in a proper kitchen', 'Then you can cook a proper roast at home'); if (gotPet()) buy('collar', `A smart new collar for ${petName()}`, 'Sweet peas get sniffed out from much further off');
-  o.push({ t: `Respray your car, ${gbp(PRICE.paint)}`, f: () => { const C = [['Pink', '#ff5c9e'], ['Black', '#17191d'], ['White', '#f1f1ee'], ['Racing green', '#1f4a35'], ['Gold', '#c79a3a'], ['Electric blue', '#1d62d6']]; talk([['', 'What colour?']], null, [...C.map(([n, c]) => ({ t: n, f: () => { if (!afford(PRICE.paint)) { toast(`That costs ${gbp(PRICE.paint)}`, `You have ${gbp(save.cash + save.bank)} altogether.`); return; } pay(PRICE.paint); paintCar(c); store(); toast('Freshly sprayed', n === 'Pink' ? 'Impossible to lose in a car park.' : 'It suits it.'); } })), { t: 'Never mind' }]); } }, { t: 'Leave it for now' });
+  if (save.veh && !VFIXED[save.veh.t]) o.push({ t: `Respray your vehicle, ${gbp(PRICE.paint)}`, f: () => { const C = [['Black', '#17191d'], ['White', '#f1f1ee'], ['Racing green', '#1f4a35'], ['Gold', '#c79a3a'], ['Electric blue', '#1d62d6']]; talk([['', 'What colour?']], null, [...C.map(([n, c]) => ({ t: n, f: () => { if (!afford(PRICE.paint)) { toast(`That costs ${gbp(PRICE.paint)}`, `You have ${gbp(save.cash + save.bank)} altogether.`); return; } pay(PRICE.paint); paintCar(c); store(); toast('Freshly sprayed', 'It suits it.'); } })), { t: 'Never mind' }]); } }); o.push({ t: 'Leave it for now' });
   talk([['', 'What needs doing? You can pay in cash or by card.']], null, o);
 }
-function paintCar(c) { save.carC = c; cars[0].col = c; cars[0].rgb = null; }
+function paintCar(c) { if (save.veh) save.veh.c = c; cars[0].col = c; cars[0].rgb = null; }
 
 // ---------- every moment ----------
 function stepLife(dt) {
