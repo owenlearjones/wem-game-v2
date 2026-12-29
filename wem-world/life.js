@@ -1,7 +1,7 @@
 // Life in town: money in the bank, getting hurt, your house, and the businesses' yards.
 const CASHM = { x: 141, z: 63.6 }, HUB = { x: 96, z: -26 }, SAFE = { x: 0, z: 12 }, KENNEL = { x: 0, z: 12, h: 0 }, HPMAX = () => save.up?.includes('kitchen') ? 150 : 100;
-const PRICE = { kitchen: 250, collar: 100, paint: 60 }, afford = n => save.cash + save.bank >= n;
-function pay(n) { const a = Math.min(save.cash, n); save.cash -= a; save.bank -= n - a; store(); hud(); } // pocket first, then the card
+const PRICE = { kitchen: 250, collar: 100, paint: 60 }, r2 = n => Math.round(n * 100) / 100, gbp = n => { n = r2(n); return '£' + (Number.isInteger(n) ? n : n.toFixed(2)); }, afford = n => save.cash + save.bank >= n - .001;
+function pay(n) { const a = Math.min(save.cash, n); save.cash = r2(save.cash - a); save.bank = r2(save.bank - (n - a)); store(); hud(); } // pocket first, then the card
 const gotSafe = () => !!save.house; // until you choose somewhere, you have no house
 
 // ---------- built with the town: cash machine, café front, charging bays, trailer yard ----------
@@ -27,9 +27,9 @@ function buildLife() {
 
 // ---------- the bank ----------
 function bankMenu(hub) {
-  const c = save.cash, b = save.bank, o = [], mv = (n, t) => () => { save.cash -= n; save.bank += n; store(); hud(); chime(); toast(n > 0 ? `£${n} paid in` : `£${-n} taken out`, `£${save.bank} in the bank, £${save.cash} on you.`); if (t) bankMenu(hub); };
-  if (c > 0) o.push({ t: `Pay in everything, £${c}`, s: 'Safe if you get hurt', f: mv(c) }); if (c > 50) o.push({ t: 'Pay in £50', f: mv(50) }); for (const n of [20, 100]) if (b >= n) o.push({ t: `Take out £${n}`, f: mv(-n) }); if (b > 0 && b !== 20 && b !== 100) o.push({ t: `Take out everything, £${b}`, f: mv(-b) }); o.push({ t: 'Finish' });
-  talk([[hub ? 'Banking Hub' : 'Cash machine', `You have £${c} on you and £${b} in the bank. Money in the bank is safe. Cash you are carrying can get lost if you are badly hurt.`]], null, o);
+  const c = save.cash, b = save.bank, o = [], mv = (n, t) => () => { save.cash = r2(save.cash - n); save.bank = r2(save.bank + n); store(); hud(); chime(); toast(n > 0 ? `${gbp(n)} paid in` : `${gbp(-n)} taken out`, `${gbp(save.bank)} in the bank, ${gbp(save.cash)} on you.`); if (t) bankMenu(hub); };
+  if (c > 0) o.push({ t: `Pay in everything, ${gbp(c)}`, s: 'Safe if you get hurt', f: mv(c) }); if (c > 50) o.push({ t: 'Pay in £50', f: mv(50) }); for (const n of [20, 100]) if (b >= n) o.push({ t: `Take out ${gbp(n)}`, f: mv(-n) }); if (b > 0 && b !== 20 && b !== 100) o.push({ t: `Take out everything, ${gbp(b)}`, f: mv(-b) }); o.push({ t: 'Finish' });
+  talk([[hub ? 'Banking Hub' : 'Cash machine', `You have ${gbp(c)} on you and ${gbp(b)} in the bank. Money in the bank is safe. Cash you are carrying can get lost if you are badly hurt.`]], null, o);
 }
 
 // ---------- getting hurt ----------
@@ -38,14 +38,14 @@ function hurt(n, why) {
   if (state !== 'play' || n < 1) return; save.hp = Math.max(0, save.hp - n); hurtT = time; hurtF = Math.min(1, .35 + n / 60); hud(); if (save.hp <= 0) { downed = why || ' '; return; } if (n > 14 && why) toast('That hurt', why, 2.5);
 }
 function blackout(why) {
-  const lost = save.cash; job = null; path = null; way = null; save.cash = 0; save.hp = Math.round(HPMAX() * .6); save.en = Math.max(35, save.en); tod = (tod + 8) % 24; if (P.car) leave(); dogHome(); hudJob(); const s = gotSafe(); travel(s ? SAFE.x : 0, s ? SAFE.z : 12); if (s) goIn(true); hud(); store(); hurtF = 0;
-  talk([['', `Everything goes black.${why ? ' ' + why : ''}`], ['', `${s ? 'You wake up on your own sofa. Somebody kind saw you home.' : 'You wake up on the High Street. Somebody kind sat with you.'} ${lost ? `The £${lost} you were carrying is gone.` : 'You had no cash on you to lose.'}${save.bank ? ` The £${save.bank} in the bank is safe.` : ''}`]]);
+  const lost = save.cash; job = null; path = null; way = null; save.cash = 0; save.hp = Math.round(HPMAX() * .6); tod = (tod + 8) % 24; if (P.car) leave(); dogHome(); hudJob(); const s = gotSafe(); travel(s ? SAFE.x : 0, s ? SAFE.z : 12); if (s) goIn(true); hud(); store(); hurtF = 0;
+  talk([['', `Everything goes black.${why ? ' ' + why : ''}`], ['', `${s ? 'You wake up on your own sofa. Somebody kind saw you home.' : 'You wake up on the High Street. Somebody kind sat with you.'} ${lost ? `The ${gbp(lost)} you were carrying is gone.` : 'You had no cash on you to lose.'}${save.bank ? ` The ${gbp(save.bank)} in the bank is safe.` : ''}`]]);
 }
 
 // ---------- your house ----------
 function upMenu() {
-  const o = [], buy = (k, t, s) => { if (save.up.includes(k)) return; o.push({ t: `${t}, £${PRICE[k]}`, s, f: () => { if (!afford(PRICE[k])) { toast(`That costs £${PRICE[k]}`, `You have £${save.cash + save.bank} altogether.`); return; } pay(PRICE[k]); save.up.push(k); if (k === 'kitchen') { save.hp = HPMAX(); homeM.geometry.dispose(); homeM.geometry = homeGeo(); levelRoom(homeM, true); } store(); hud(); chime(); toast(t, s); } }); }; buy('kitchen', 'Put in a proper kitchen', 'Your health goes up to 150'); if (gotPet()) buy('collar', `A smart new collar for ${petName()}`, 'Sweet peas get sniffed out from much further off');
-  o.push({ t: `Respray your car, £${PRICE.paint}`, f: () => { const C = [['Pink', '#ff5c9e'], ['Black', '#17191d'], ['White', '#f1f1ee'], ['Racing green', '#1f4a35'], ['Gold', '#c79a3a'], ['Electric blue', '#1d62d6']]; talk([['', 'What colour?']], null, [...C.map(([n, c]) => ({ t: n, f: () => { if (!afford(PRICE.paint)) { toast(`That costs £${PRICE.paint}`, `You have £${save.cash + save.bank} altogether.`); return; } pay(PRICE.paint); paintCar(c); store(); toast('Freshly sprayed', n === 'Pink' ? 'Impossible to lose in a car park.' : 'It suits it.'); } })), { t: 'Never mind' }]); } }, { t: 'Leave it for now' });
+  const o = [], buy = (k, t, s) => { if (save.up.includes(k)) return; o.push({ t: `${t}, ${gbp(PRICE[k])}`, s, f: () => { if (!afford(PRICE[k])) { toast(`That costs ${gbp(PRICE[k])}`, `You have ${gbp(save.cash + save.bank)} altogether.`); return; } pay(PRICE[k]); save.up.push(k); if (k === 'kitchen') { save.hp = HPMAX(); homeM.geometry.dispose(); homeM.geometry = homeGeo(); levelRoom(homeM, true); } store(); hud(); chime(); toast(t, s); } }); }; buy('kitchen', 'Put in a proper kitchen', 'Your health goes up to 150'); if (gotPet()) buy('collar', `A smart new collar for ${petName()}`, 'Sweet peas get sniffed out from much further off');
+  o.push({ t: `Respray your car, ${gbp(PRICE.paint)}`, f: () => { const C = [['Pink', '#ff5c9e'], ['Black', '#17191d'], ['White', '#f1f1ee'], ['Racing green', '#1f4a35'], ['Gold', '#c79a3a'], ['Electric blue', '#1d62d6']]; talk([['', 'What colour?']], null, [...C.map(([n, c]) => ({ t: n, f: () => { if (!afford(PRICE.paint)) { toast(`That costs ${gbp(PRICE.paint)}`, `You have ${gbp(save.cash + save.bank)} altogether.`); return; } pay(PRICE.paint); paintCar(c); store(); toast('Freshly sprayed', n === 'Pink' ? 'Impossible to lose in a car park.' : 'It suits it.'); } })), { t: 'Never mind' }]); } }, { t: 'Leave it for now' });
   talk([['', 'What needs doing? You can pay in cash or by card.']], null, o);
 }
 function paintCar(c) { save.carC = c; cars[0].col = c; cars[0].rgb = null; }

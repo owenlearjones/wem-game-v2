@@ -1,7 +1,7 @@
 // Free play: no story and no missions. The chip shop on the corner, talking to people, hunger and food, and dropping things off.
 // Loaded before build.js. The chip shop's look is from photographs; nobody in the game is a real person.
 const CHIPPY = { x: .068, z: 27.783, dx: -.97377, dz: .22752 }; // the corner shop on the High Street opposite the town hall, and the direction of the road beside it
-let talkQ = null, crashT = -9, eatT = 0, trayM = null, foodWarn = 0, cops = [];
+let talkQ = null, crashT = -9, eatT = 0, trayM = null, cops = [];
 const busy = () => !!job, HERO = 0, YOU = 'Danny';
 
 // ---------- the chip shop: added to the town before it is built ----------
@@ -33,9 +33,8 @@ addEventListener('keydown', e => { if (state !== 'talk' || !talkQ) return; e.sto
 function kerb(x, z) { const n = nearRoad(x, z, 90, r => r.c < 5); if (!n) { const f = freeSpot(x, z); return { x: f[0], z: f[1], gx: f[0] + 1.2, gz: f[1] }; } const s = n.s, L = hyp(s.bx - s.ax, s.bz - s.az) || 1, px = lerp(s.ax, s.bx, n.t), pz = lerp(s.az, s.bz, n.t), nx = (s.bz - s.az) / L, nz = -(s.bx - s.ax) / L, o = s.hw + 1.1; for (const g of [1, -1]) if (!buildingAt(px + nx * o * g, pz + nz * o * g)) return { x: px, z: pz, gx: px + nx * o * g, gz: pz + nz * o * g }; return { x: px, z: pz, gx: px, gz: pz }; }
 const spot = n => { const p = roadSpot(n) || [0, 12]; return kerb(p[0], p[1]); };
 
-// ---------- food and energy ----------
+// ---------- eating ----------
 const pickLine = a => a[Math.floor(Math.random() * a.length)];
 function stepFree(dt) {
-  save.en = Math.max(0, save.en - dt * (P.car ? .06 : hyp(P.vx, P.vz) > 4 ? .3 : .1)); if (save.en < 15 && time > foodWarn) { foodWarn = time + 120; toast('You are getting hungry', "You can't run far on empty. Any cafe, pub or takeaway will sort you out.", 6); } if (tick % 20 === 0) $('sEn').textContent = `Food ${Math.round(save.en)}%`;
   if (eatT > 0) { eatT -= dt; const p = peds[HERO]; trayM.visible = !P.car && camMode !== 2; trayM.position.set(p.x + Math.sin(p.h) * .36, 1.12 + p.y, p.z + Math.cos(p.h) * .36); trayM.rotation.y = p.h; if (Math.random() < dt * 9) puff(trayM.position.x, 1.2, trayM.position.z, { c: [.95, .95, .95], s: .07, gr: .25, l: 1.1, a: .22, sp: .15, vy: .5 }); if (Math.floor(eatT * 1.6) !== Math.floor((eatT + dt) * 1.6)) thud(.06, 2100, .05); } else trayM.visible = false;
 }

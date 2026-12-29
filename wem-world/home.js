@@ -95,11 +95,11 @@ function goIn(spot) {
 function goOut(quiet) {
   if (inn) return leaveShop(quiet); if (!P.home) return; const f = () => { P.home = false; P.sit = null; homeM.visible = homeSh.visible = false; Object.assign(KENNEL, YARD); P.x = SAFE.x; P.z = SAFE.z; P.vx = P.vz = 0; P.h = yaw = HOME.turn(0, 1); pitch = .16; if (dog.mode === 'with') dogBeside(); else if (dog.mode !== 'gone') dogHome(); }; if (quiet) f(); else { fade(f); thud(.25, 260); }
 }
-function sleepNow() { fade(() => { tod = 8; save.hp = HPMAX(); save.en = Math.max(save.en, 60); if (rainTo) weatherT = 0; [P.x, P.z] = HOME.at(-1.4, -2.15); P.h = yaw = HOME.turn(1, 0); P.vx = P.vz = 0; }); keep(); hud(); toast('Morning', 'You feel human again. Game saved.'); }
+function sleepNow() { fade(() => { tod = 8; save.hp = HPMAX(); if (rainTo) weatherT = 0; [P.x, P.z] = HOME.at(-1.4, -2.15); P.h = yaw = HOME.turn(1, 0); P.vx = P.vz = 0; }); keep(); hud(); toast('Morning', 'You feel human again. Game saved.'); }
 function carRound() { const c = cars[0], k = kerb(SAFE.x, SAFE.z), n = nearRoad(SAFE.x, SAFE.z, 60, r => r.c < 5).s; Object.assign(c, { x: k.x, z: k.z, h: Math.atan2(n.bx - n.ax, n.bz - n.az), mode: 'park', v: 0, lv: 0, slide: false, roll: 0, pitch: 0, moved: 1 }); placeCar(c); keep(); toast('Your car is outside', 'A neighbour brought it round for you.'); }
 function kitchenMenu() {
-  const eat1 = (n, c, e, h, s) => ({ t: c ? `${n}, £${c}` : n, s, f: () => { if (!afford(c)) return toast(`That costs £${c}`, 'The cupboard is bare and so is your pocket.'); if (c) pay(c); save.en = Math.min(100, save.en + e); save.hp = Math.min(HPMAX(), save.hp + h); store(); hud(); chime(); toast(n, s, 3); } }), up = save.up.includes('kitchen');
-  talk([['', up ? 'Everything works, everything shines. You could cook for the whole street.' : 'One ring works. The kettle is the best thing in here.']], null, [eat1('Cup of tea', 0, 5, 5, 'A bit of energy, a bit of health'), eat1('Beans on toast', 1, 25, 15, 'Decent energy, some health'), ...(up ? [eat1('A proper roast', 4, 70, 60, 'Plenty of both')] : []), { t: 'Leave it' }]);
+  const eat1 = (n, c, h, s) => ({ t: c ? `${n}, ${gbp(c)}` : n, s, f: () => { if (!afford(c)) return toast(`That costs ${gbp(c)}`, 'The cupboard is bare and so is your pocket.'); if (c) pay(c); save.hp = Math.min(HPMAX(), save.hp + h); store(); hud(); chime(); toast(n, s, 3); } }), up = save.up.includes('kitchen');
+  talk([['', up ? 'Everything works, everything shines. You could cook for the whole street.' : 'One ring works. The kettle is the best thing in here.']], null, [eat1('Cup of tea', 0, 5, 'Adds a little health'), eat1('Beans on toast', 1, 15, 'Adds some health'), ...(up ? [eat1('A proper roast', 4, 60, 'Adds plenty of health')] : []), { t: 'Leave it' }]);
 }
 function homePrompt() { // [words, action] for whatever you are standing by
   if (inn) return innPrompt();
