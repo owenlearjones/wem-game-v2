@@ -12,3 +12,13 @@ if (MAP2) WEM.b.push(...EXTRAB);
 const SCHOOL = WEM.b.length, SCHP = (s, t) => [277.7 + .129 * s - .9917 * t, -343 + .9917 * s + .129 * t], sbox = (s0, s1, t0, t1) => [[s0, t1], [s0, t0], [s1, t0], [s1, t1]];
 const SCHR = [sbox(-15.4, 14.2, 0, 10.4), [[-22.3, 43.6], [-22.3, .85], [-15.4, .85], [-15.4, 10.4], [-13.3, 10.4], [-13.3, 43.6]], [[12.3, 45.6], [12.3, 10.4], [14.2, 10.4], [14.2, .85], [21.3, .85], [21.3, 45.6]], sbox(3.7, 20.8, 45.6, 54.2), sbox(-10.5, 6.5, 32, 41.5), sbox(-8, 3, 41.5, 49), sbox(-11.3, 3.7, 49, 64), sbox(-37, -25.5, 33.7, 44.3)];
 if (MAP2) for (const q of SCHR) { let x = 0, z = 0; WEM.b.push([7, 0, q.flatMap(p => { const [a, b] = SCHP(...p).map(v => Math.round(v * 10)), d = [a - x, b - z]; x = a; z = b; return d; })]); }
+
+// The Thomas Adams School, Lowe Hill: the map holds this block as one outline with two courtyards, so it is laid out here in parts, each with its own measured height.
+// s runs east along the building, t runs south, both in metres from its north-west corner. OpenStreetMap outline, Environment Agency height survey.
+const ADAMS = WEM.b.length, ADP = (s, t) => [-422.8 + .9962 * s - .0872 * t, -401.2 + .0872 * s + .9962 * t], adBox = (s0, s1, t0, t1) => [[s0, t0], [s1, t0], [s1, t1], [s0, t1]];
+const ADR = [[[0, 0], [37.3, 0], [37.3, 7], [12.3, 7], [12.3, 21.6], [0, 21.6]], adBox(12.3, 37.3, 7, 21.6),
+  [[5.3, 21.6], [33.8, 21.6], [33.8, 30], [30.5, 30], [30.5, 24.5], [21.5, 24.5], [21.5, 39.8], [22.4, 39.8], [22.4, 57.5], [12, 57.5], [12, 91.9], [8.6, 91.9], [8.6, 69.7], [5.6, 69.7]],
+  adBox(21.5, 30.5, 24.5, 39.8), [[33.8, 21.2], [53.5, 21.2], [53.5, 30], [66.7, 30], [66.7, 39.7], [30.5, 39.7], [30.5, 30], [33.8, 30]], adBox(12, 29.9, 57.5, 92), adBox(44.4, 54.5, -3.1, 21.2), adBox(54.5, 67.5, -3.1, 21.2),
+  [[67.5, -3.1], [79.5, -3.1], [79.5, 1], [99.8, 1], [99.8, 38], [89.5, 38], [89.5, 53.7], [88.7, 53.7], [88.7, 68.1], [62.2, 68.1], [62.2, 53.7], [73, 53.7], [73, 38], [66.7, 38], [66.7, 31], [73.5, 31], [73.5, 26.5], [70.7, 26.5], [70.7, 20.4], [67.5, 20.4]],
+  adBox(51.5, 56.4, 39.7, 47.2), adBox(45.7, 62.2, 47.2, 69.6), adBox(53.5, 60, 21.2, 23.4)];
+if (MAP2) for (const q of ADR) { let x = 0, z = 0; WEM.b.push([6, 0, q.flatMap(p => { const [a, b] = ADP(...p).map(v => Math.round(v * 10)), d = [a - x, b - z]; x = a; z = b; return d; })]); }
