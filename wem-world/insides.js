@@ -38,7 +38,7 @@ const FIT = {
   shiftSpot(k, menu, u) { k.spot(u ?? k.U - .75, k.cv + .8, .62, 'Help with orders, paid', () => shift('Behind the counter', menu)); },
   counterThing(k, u, label, fn, v = .72) { k.spot(u, k.cv + v, .55, label, fn); k.rm.own = [u, k.cv + v]; }
 };
-const inkFlash = () => talk([['The artist', 'Pick one off the wall. These ones wash off, so no harm done.']], null, ['A sweet pea', 'The church tower', 'Rolex the dog', 'A chip'].map(t => ({ t, f: () => { tone(120, 1.4, .06, 'sawtooth'); save.ink = t; store(); toast(t, 'It suits you. It will be gone by Tuesday.', 4); } })));
+const inkFlash = () => talk([['The artist', 'Pick one off the wall. These ones wash off, so no harm done.']], null, ['A sweet pea', 'The church tower', 'A paw print', 'A chip'].map(t => ({ t, f: () => { tone(120, 1.4, .06, 'sawtooth'); save.ink = t; store(); toast(t, 'It suits you. It will be gone by Tuesday.', 4); } })));
 
 const CHIPS = ['Chips', 'Cod', 'Sausage', 'Mushy peas', 'Curry sauce', 'Pea fritter', 'Can of pop'], BREWS = ['Tea', 'Latte', 'Scone', 'Bacon bap', 'Toast', 'Fruit cake', 'Orange juice'], CHINESE = ['Chow mein', 'Egg fried rice', 'Spring rolls', 'Prawn crackers', 'Sweet and sour chicken', 'Chips'];
 const lantern = (k, u, v) => { k.ball(.17, '#d8232f', u, 2.25, v, [1, .85, 1]); k.C(.07, .07, .05, '#e0b040', u, 2.41, v, 10); k.C(.07, .07, .05, '#e0b040', u, 2.1, v, 10); k.b(.012, .2, .012, '#e0b040', u, 1.98, v); k.b(.01, .3, .01, '#7a1016', u, 2.57, v); };

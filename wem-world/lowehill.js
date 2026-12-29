@@ -63,7 +63,7 @@ function loweFronts() {
     else if (f.lhr && h < .84) each((a, b) => lowWall([a, b], .72, '#8f5141', BR, '#a39a8c', SM));
   }
 
-  // the safehouse, first on the right: sandstone wall with a clipped hedge above it, a brick-paved drive and a flagged path
+  // the first house on the right: sandstone wall with a clipped hedge above it, a brick-paved drive and a flagged path
   use(-496, -48); const wa = [[-489.9, -20.6], [-492.8, -26.3], [-495.2, -31], [-496.7, -39.3], [-497.6, -46.8]], wb = [[-498.4, -52.3], [-498.35, -54.6]], wc = [[-498.35, -56.8], [-498.8, -60.3]];
   for (const w of [wa, wb, wc]) { const r = []; let c = [w[0]]; for (let i = 1; i < w.length; i++) for (let j = 1; j <= 8; j++) { const q = [lerp(w[i - 1][0], w[i][0], j / 8), lerp(w[i - 1][1], w[i][1], j / 8)]; if (w === wa && (other(...q, null, .3) || buildingAt(...q))) { if (c.length > 1) r.push(c); c = []; } else if (!c.length || j === 8 || j === 1) c.push(q); } if (c.length > 1) r.push(c); for (const q of r) { stoneWall(q, .95); for (let i = 1; i < q.length; i++) { const a = q[i - 1], b = q[i], L = hyp(b[0] - a[0], b[1] - a[1]); if (L < .6) continue; const n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], g = n[0] > 0 ? 1 : -1; hedge([a[0] + n[0] * g * .5, a[1] + n[1] * g * .5], [b[0] + n[0] * g * .5, b[1] + n[1] * g * .5], 1.5, .27); } } }
   ground4(LHHARD[0], '#8c6f63', PV, .034); ground4(LHHARD[1], '#98938a', PV, .036);

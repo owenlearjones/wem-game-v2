@@ -325,7 +325,8 @@ function sign(text, fg, bg, plate) {
   let s = plate ? 40 : 42; sg.textAlign = 'center'; sg.textBaseline = 'middle'; const f = plate ? '900 ' : '700 '; do sg.font = f + s-- + 'px Overpass,"Gill Sans",sans-serif'; while (sg.measureText(text).width > SW - 36 && s > 12); sg.fillStyle = fg; sg.fillText(text, x + SW / 2, y + SH / 2 + 4); const w = sg.measureText(text).width;
   return { x: x / 2048, y: 1 - (y + 1.5) / 4096, w: SW / 2048, h: (SH - 3) / 4096, asp: SW / SH, tw: w / SH };
 }
-function board(s, x, y, z, nx, nz, w, h) { // facing normal (nx,nz)
+const SIGNED = []; // where every sign hangs, so a signed building is never offered as a home
+function board(s, x, y, z, nx, nz, w, h) { SIGNED.push([x - nx * .9, z - nz * .9]); // facing normal (nx,nz)
   const rx = nz * w / 2, rz = -nx * w / 2, P = [[x - rx, y - h / 2, z - rz], [x + rx, y - h / 2, z + rz], [x + rx, y + h / 2, z + rz], [x - rx, y + h / 2, z - rz]], U = [[s.x, s.y - s.h], [s.x + s.w, s.y - s.h], [s.x + s.w, s.y], [s.x, s.y]];
   const lv = floorAt(x, z); for (const p of P) p[1] = onFloor(lv, p); for (const i of [0, 1, 2, 0, 2, 3]) { signM.p.push(...P[i]); signM.n.push(nx, 0, nz); signM.u.push(...U[i]); }
 }
