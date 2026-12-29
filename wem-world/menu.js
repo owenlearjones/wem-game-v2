@@ -130,6 +130,15 @@ function closer(id, get, lo, hi) {
   const bar = el('div', 'zoom'); for (const [n, x, f] of [['Turn left', '↺', () => { get().spin = -3.2; }], ['Zoom out', '−', () => zoom(1.25)], ['Zoom in', '+', () => zoom(.8)], ['Turn right', '↻', () => { get().spin = 3.2; }]]) { const b = el('button', '', x); b.type = 'button'; b.setAttribute('aria-label', n); b.title = n; b.onclick = f; bar.append(b); } L.append(bar);
 }
 
+// ---------- phones: the page itself must never zoom, because the game blocks the pinch that would undo it ----------
+for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => { if (!e.target.closest?.('input')) e.preventDefault(); }, { passive: false }); // two quick taps on a button are just two taps
+function unzoom() { // if a phone zooms it anyway, put it back once the fingers are off
+  if ((window.visualViewport?.scale || 1) < 1.02) return false; const v = document.querySelector('meta[name=viewport]'), c = v.content; v.content = c.replace('initial-scale=1,', 'initial-scale=1.0001,'); setTimeout(() => { v.content = c; scrollTo(0, 0); }, 60); return true;
+}
+if (matchMedia('(pointer:coarse)').matches) { addEventListener('touchend', e => { if (!e.touches.length) setTimeout(unzoom, 120); }, { passive: true }); addEventListener('pageshow', () => setTimeout(unzoom, 300)); }
+
 // ---------- wiring ----------
 function menuWire() {
   closer('look', () => lk, .3, 1.25); closer('petPick', () => vehUI || petUI, .4, 1.5);
