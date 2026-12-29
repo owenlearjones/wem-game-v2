@@ -1,17 +1,19 @@
 // The detailed High Street section: Mill Street corner to The Castle. Loaded after shops.js, before game.js.
 // Outlines: OpenStreetMap. Heights: Environment Agency 1 m LiDAR (surface minus terrain). Fronts: modelled by eye from Geograph photographs, none of which are included.
 // Surfaces: Poly Haven scans (CC0), packed in tex/. Everything here replaces the plainer version of the same buildings in town.js.
-const RQ = matchMedia('(pointer:coarse)').matches || (navigator.deviceMemory || 8) <= 4 ? 512 : 1024, KERB = .11, OFF = new URLSearchParams(location.search).has('plain');
+let RQ = TEXQ[OPT.tex][0]; const KERB = .11, OFF = new URLSearchParams(location.search).has('plain');
 const BR = 0, PB = 1, PNT = 2, RC_ = 3, SM = 4, ST = 5, SL = 6, TI = 7, AS = 8, PV = 9, NO = -1; // surfaces: old brick, pressed brick, painted brick, roughcast, smooth, stone, slate, tile, asphalt, paving, plain
 const TSIZE = [2.5, 1.4, 1.8, 1.8, 2, 3, 3, 4, 3, 3.1], TMEAN = [[.1245, .0463, .0159], [.2817, .1382, .0835], [.1976, .3604, .4214], [.4327, .4275, .4086], [.4147, .373, .3577], [.3846, .2949, .1786], [.171, .1643, .1441], [.1088, .1053, .0961], [.1067, .1051, .0925], [.0654, .0531, .0372]];
 
 // ---------- surfaces ----------
 const texA = new T.DataArrayTexture(new Uint8Array(RQ * RQ * 40), RQ, RQ, 10), texN = new T.DataArrayTexture(new Uint8Array(RQ * RQ * 40), RQ, RQ, 10), rReady = { value: 0 };
-for (const t of [texA, texN]) { t.format = T.RGBAFormat; t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = RQ > 600 ? 8 : 4; } texA.colorSpace = T.SRGBColorSpace;
-async function loadSurfaces() {
-  const c = document.createElement('canvas'); c.width = c.height = RQ; const g = c.getContext('2d', { willReadFrequently: true }), dir = RQ > 600 ? 'tex/' : 'tex/s/';
+for (const t of [texA, texN]) { t.format = T.RGBAFormat; t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = TEXQ[OPT.tex][1]; } texA.colorSpace = T.SRGBColorSpace;
+let surfN = 0;
+async function loadSurfaces(again) { // again: swap to another size or sharpness while the game is running
+  const RQ = TEXQ[OPT.tex][0], turn = ++surfN, c = document.createElement('canvas'); c.width = c.height = RQ; const g = c.getContext('2d', { willReadFrequently: true }), dir = RQ > 600 ? 'tex/' : 'tex/s/';
   const get = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   try { const im = await Promise.all([...Array(20).keys()].map(i => get(`${dir}${i >> 1}${i & 1 ? 'n' : 'c'}.jpg?v=2`)));
+    if (turn !== surfN) return; if (again) for (const t of [texA, texN]) { t.dispose(); t.image = { data: new Uint8Array(RQ * RQ * 40), width: RQ, height: RQ, depth: 10 }; t.anisotropy = TEXQ[OPT.tex][1]; }
     im.forEach((m, i) => { g.drawImage(m, 0, 0, RQ, RQ); (i & 1 ? texN : texA).image.data.set(g.getImageData(0, 0, RQ, RQ).data, (i >> 1) * RQ * RQ * 4); }); once(texA).needsUpdate = once(texN).needsUpdate = true; rReady.value = 1; } catch (e) { console.warn('Surface pictures did not load, using plain colours'); }
 }
 const G3 = a => a.map(v => v.toFixed(4)).join(',');

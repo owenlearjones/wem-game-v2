@@ -2,21 +2,21 @@
 // Loaded after build.js and before game.js, which calls these functions.
 
 // ---------- finishing passes: glow, light rays, tone and colour ----------
-const post = { on: false, rt: null, a: null, b: null, bloom: true };
+const post = { on: false, rt: null, a: null, b: null, bloom: true, aa: 0 };
 function initPost() {
   const q = new T.Mesh(new T.PlaneGeometry(2, 2)); q.frustumCulled = false; post.q = q; post.s = new T.Scene(); post.s.add(q); post.c = new T.Camera();
   const V = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', mk = (un, f) => new T.ShaderMaterial({ uniforms: un, vertexShader: V, fragmentShader: 'varying vec2 u;' + f, depthTest: false, depthWrite: false });
   post.bright = mk({ t: { value: null }, p: { value: new T.Vector2() } }, 'uniform sampler2D t;uniform vec2 p;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,i==0||i==2?-1.:1.);vec3 s=min(texture2D(t,u+o*p).rgb,vec3(12.));c+=s*smoothstep(.95,1.9,max(s.r,max(s.g,s.b)));}gl_FragColor=vec4(c*.25,1.);}');
   post.blur = mk({ t: { value: null }, d: { value: new T.Vector2() } }, 'uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,u).rgb*.227;c+=(texture2D(t,u+d*1.385).rgb+texture2D(t,u-d*1.385).rgb)*.316;c+=(texture2D(t,u+d*3.231).rgb+texture2D(t,u-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}');
   post.rays = mk({ t: { value: null }, sp: { value: new T.Vector3() } }, 'uniform sampler2D t;uniform vec3 sp;void main(){vec2 d=(sp.xy-u)/14.,q=u;vec3 r=vec3(0.);float w=1.;for(int i=0;i<12;i++){q+=d;r+=texture2D(t,q).rgb*w;w*=.9;}gl_FragColor=vec4(r*.035*sp.z,1.);}');
-  post.final = mk({ ry: { value: null }, px: { value: new T.Vector2() }, t: { value: null }, b: { value: null }, sp: { value: new T.Vector3() }, k: { value: .55 }, night: uni.uNight, tm: uni.uTime }, `uniform sampler2D t,b,ry;uniform vec3 sp;uniform vec2 px;uniform float k,night,tm;
+  post.final = mk({ fx: { value: 1 }, ry: { value: null }, px: { value: new T.Vector2() }, t: { value: null }, b: { value: null }, sp: { value: new T.Vector3() }, k: { value: .55 }, night: uni.uNight, tm: uni.uTime }, `uniform sampler2D t,b,ry;uniform vec3 sp;uniform vec2 px;uniform float k,night,tm,fx;
   vec3 tp(vec2 q){vec3 c=texture2D(t,q).rgb;return c/(1.+max(c.r,max(c.g,c.b)));}
   float lm(vec3 c){return sqrt(dot(c,vec3(.3,.59,.11)));}
   vec3 aa(){vec3 M=tp(u);float m=lm(M),a=lm(tp(u+vec2(-.5,-.5)*px)),b1=lm(tp(u+vec2(.5,-.5)*px)),c=lm(tp(u+vec2(-.5,.5)*px)),d=lm(tp(u+vec2(.5,.5)*px)),lo=min(m,min(min(a,b1),min(c,d))),hi=max(m,max(max(a,b1),max(c,d)));vec3 o=M;
     if(hi-lo>max(.02,hi*.07)){vec2 g=vec2((c+d)-(a+b1),(a+c)-(b1+d));float r=max((a+b1+c+d)*.03,.004);g=clamp(g/(min(abs(g.x),abs(g.y))+r),-8.,8.)*px;vec3 A=.5*(tp(u+g*(1./3.-.5))+tp(u+g*(2./3.-.5))),B=A*.5+.25*(tp(u-g*.5)+tp(u+g*.5));float l=lm(B);o=l<lo||l>hi?A:B;}
     o*=1.+clamp((m-(a+b1+c+d)*.25)/max(m,.06),-.12,.12)*1.1;
     return o/max(1.-max(o.r,max(o.g,o.b)),.004);}
-  void main(){vec3 c=aa();if(k>0.){c+=texture2D(b,u).rgb*k;if(sp.z>0.)c+=texture2D(ry,u).rgb;}
+  void main(){vec3 c=fx>.5?aa():texture2D(t,u).rgb;if(k>0.){c+=texture2D(b,u).rgb*k;if(sp.z>0.)c+=texture2D(ry,u).rgb;}
   float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.07-.2*night);c*=mix(vec3(1.),vec3(.86,.95,1.13),night*.6);vec2 v=u-.5;c*=1.-dot(v,v)*.5;gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

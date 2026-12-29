@@ -25,7 +25,7 @@ function funRay(px, py) { cam.updateMatrixWorld(); const d = new T.Vector3(px / 
 function funTap(e) { const o = fun; if (e.pointerType === 'touch' && e.clientY > innerHeight * .8 && e.clientX < innerWidth * .45) return; o.cx = e.clientX; o.cy = e.clientY; o.tap(funRay(o.cx, o.cy)); }
 addEventListener('pointermove', e => { if (fun?.aim && state === 'play' && e.pointerType !== 'touch') { fun.cx = e.clientX; fun.cy = e.clientY; } });
 function funPrompt() {
-  const o = fun, t = o.text?.() || '', e = $('prompt'); if (e._t !== t) { e._t = t; e.hidden = !t; e.innerHTML = t && !TOUCH ? '<b>E</b>' : ''; e.append(t); } if (TOUCH && useB._t !== 'fun') { useB._t = 'fun'; useB.textContent = 'Use'; useB.style.opacity = 1; }
+  const o = fun, t = o.text?.() || '', e = $('prompt'); if (e._t !== t) { e._t = t; e.hidden = !t; e.innerHTML = t && !TOUCH ? '<b></b>' : ''; if (e.firstChild) e.firstChild.textContent = keyName('KeyE'); e.append(keyText(t)); } if (TOUCH && useB._t !== 'fun') { useB._t = 'fun'; useB.textContent = 'Use'; useB.style.opacity = 1; }
   if (hit.KeyX) return endFun(true); if (hit.KeyE || (o.aim && hit.Space)) { if (o.aim) o.tap(funRay(o.cx, o.cy)); else o.use?.(); } else if (hit.Space || hit.KeyC) o.jump?.();
 }
 

@@ -20,15 +20,16 @@ function turned20() { const a = Math.atan2(viewCone.fx, viewCone.fz); if (Math.a
 // ---------- quality steps, cheapest loss first ----------
 const QUAL = [{ r: 9 }, { r: 1.25 }, { r: 1.25, bloom: 0 }, { r: 1, bloom: 0 }, { r: 1, bloom: 0, grass: 0 }, { r: 1, bloom: 0, grass: 0, sun: 0 }, { r: .85, bloom: 0, grass: 0, sun: 0 }]; // the picture itself is softened last and least, because it blurs cars and lettering
 const qual = { l: 0, t: 0, n: 0, good: 0, upAt: -1e9, hold: 0, wait: 30000 };
-const fullRes = () => save.gfx === 'high' ? Math.min(devicePixelRatio, TOUCH ? 1.5 : 2) : Math.min(1, devicePixelRatio);
+const fullRes = () => Math.min(devicePixelRatio, TOUCH ? 1.5 : 2) * OPT.res / 100;
 function setQuality(l) {
-  const q = QUAL[qual.l = l], hi = save.gfx === 'high', r = Math.min(fullRes(), q.r); post.bloom = hi && q.bloom !== 0; grassIM.visible = hi && q.grass !== 0; const s = hi && q.sun !== 0; if (sun.castShadow !== s) sun.castShadow = s; if (Math.abs(renderer.getPixelRatio() - r) > .001) { renderer.setPixelRatio(r); size(); }
+  const q = QUAL[qual.l = l], r = Math.min(fullRes(), q.r), aa = OPT.aa === 2 && !l ? 4 : 0, s = OPT.sh > 0 && q.sun !== 0; post.bloom = !!OPT.glow && q.bloom !== 0; grassIM.visible = !!OPT.grass && q.grass !== 0; if (sun.castShadow !== s) sun.castShadow = s; post.final.uniforms.fx.value = OPT.aa ? 1 : 0;
+  const px = Math.abs(renderer.getPixelRatio() - r) > .001; if (px) { post.aa = aa; renderer.setPixelRatio(r); size(); } else if ((post.aa || 0) !== aa) { post.aa = aa; sizePost(); }
 }
-const sameLook = (a, b) => { const f = fullRes(), hi = save.gfx === 'high', A = QUAL[a], B = QUAL[b]; return Math.min(f, A.r) === Math.min(f, B.r) && (!hi || (A.bloom === B.bloom && A.grass === B.grass && A.sun === B.sun)); };
+const sameLook = (a, b) => { const f = fullRes(), A = QUAL[a], B = QUAL[b]; return Math.min(f, A.r) === Math.min(f, B.r) && !(OPT.aa === 2 && !a !== !b) && (!OPT.glow || A.bloom === B.bloom) && (!OPT.grass || A.grass === B.grass) && (!OPT.sh || A.sun === B.sun); };
 function stepQuality(raw, now) { // looks at the average over about two seconds, so one hitch never costs any quality
   if (raw > 400) { qual.t = qual.n = 0; return; } qual.t += raw; qual.n++; if (qual.t < 1800 || qual.n < 20) return; const avg = qual.t / qual.n; qual.t = qual.n = 0;
-  if (avg > 37) { qual.good = 0; let l = qual.l; while (l < QUAL.length - 1 && sameLook(l, l + 1)) l++; if (l < QUAL.length - 1) { if (now - qual.upAt < 15000) { qual.hold = now + qual.wait; qual.wait = Math.min(240000, qual.wait * 2); } setQuality(l + 1); } }
-  else if (avg < 25 && qual.l > 0 && now > qual.hold) { if (++qual.good >= 4) { qual.good = 0; let l = qual.l - 1; while (l > 0 && sameLook(l, qual.l)) l--; qual.upAt = now; setQuality(l); } } else qual.good = 0;
+  if (avg > (state === 'title' ? 60 : 37)) { qual.good = 0; let l = qual.l; while (l < QUAL.length - 1 && sameLook(l, l + 1)) l++; if (l < QUAL.length - 1) { if (now - qual.upAt < 15000) { qual.hold = now + qual.wait; qual.wait = Math.min(240000, qual.wait * 2); } setQuality(l + 1); } }
+  else if (avg < (state === 'title' ? 42 : 25) && qual.l > 0 && now > qual.hold) { if (++qual.good >= 4) { qual.good = 0; let l = qual.l - 1; while (l > 0 && sameLook(l, qual.l)) l--; qual.upAt = now; setQuality(l); } } else qual.good = 0;
 }
 
 // ---------- monitor ----------

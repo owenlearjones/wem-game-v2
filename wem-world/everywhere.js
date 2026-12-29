@@ -2,7 +2,7 @@
 // 1. Photographed surfaces on every wall, roof, road and pavement. 2. Real windows, doors, gutters and pipes, built in squares around the player as they move.
 // 3. Raised kerbs and pavements, drains, manholes and give-way lines on every made-up road. Window and door positions follow the painted ones in build.js exactly.
 const CELL = 36, TILES = new Map(), TQ = [], DROPS = new Grid(24), POTS = new Grid(36), PLOTS = new Grid(36);
-const DETR = matchMedia('(pointer:coarse)').matches || (navigator.deviceMemory || 8) <= 4 ? 44 : 58;
+let DETR = viewD().det; // changes with the view distance setting
 
 // ---------- surfaces ----------
 const SURF_ONE = `vec3 sT=vec3(1.),sN=vec3(.5,.5,.9);void look(int l,vec2 q){vec3 u=vec3(q.x/TS[l],-q.y/TS[l],float(l));sT=texture(tA,u).rgb/TM[l];sN=texture(tN,u).rgb;if(rOK<.5){sT=vec3(1.);sN=vec3(.5,.5,.9);}}void surfP(inout vec3 c,float k,float nk){c*=mix(vec3(1.),sT,k);rgh=clamp(sN.b*1.02,.3,1.);nTS.xy=(sN.rg*2.-1.)*nk;}`;

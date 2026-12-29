@@ -15,7 +15,7 @@ function engineNote(c, v, load) { // revs rise through each gear and drop at the
 const footfall = (sf, wet, v) => { const hard = sf === 'road' || sf === 'pave' || sf === 'hard'; thud((hard ? .065 : .045) * v, hard ? 950 + Math.random() * 350 : sf === 'field' ? 1500 : 2500, hard ? .045 : .12); if (hard) thud(.02 * v, 3600, .025); else thud(.02 * v, 700, .09); if (wet) thud(.03 * v, 4200, .1); };
 let myInd = 0, myIndT = 0;
 function signal(dir) { myInd = myInd === dir ? 0 : dir; myIndT = 0; if (P.car) P.car.ind = myInd; }
-addEventListener('keydown', e => { if (state !== 'play' || !P.car || e.repeat) return; if (e.code === 'Comma') signal(1); if (e.code === 'Period') signal(-1); });
+addEventListener('keydown', e => { if (state !== 'play' || !P.car || e.repeat) return; const k = keyOf(e.code); if (k === 'Comma') signal(1); if (k === 'Period') signal(-1); });
 function stepSound(dt) {
   const mine = P.car; if (mine) { // the player's own indicators cancel after the turn, and come on by themselves when steering help is on
     if (myInd) { mine.ind = myInd; const st = mine.steer || 0; if (Math.sign(st) === myInd && Math.abs(st) > .12) myIndT = 1; else if (myIndT && Math.abs(st) < .04) { myInd = 0; mine.ind = 0; } } else { const st = mine.steer || 0, on = Math.abs(st) > .2 && Math.abs(mine.v) > .8 && Math.abs(mine.v) < 11 && mine.v > 0; if (on) { mine.ind = Math.sign(st); mine.indT = .7; } else if ((mine.indT = (mine.indT || 0) - dt) < 0) mine.ind = 0; } mine.rev = mine.v < -.25;
