@@ -1,7 +1,7 @@
 // The game: loading, player, vehicles, traffic, people, train, jobs, map, sound, saving.
 const $ = i => document.getElementById(i), ll = (la, lo) => [(lo + 2.7245) * 67214, -(la - 52.8556) * 111250];
 const SAVE = 'wem-world-1';
-const FRESH = () => ({ peas: [], lands: [], cash: 60, bank: 0, hp: 100, up: [], dog: false, car: null, carC: null, ch: {}, v: 2, eng: 0, best: 0, jobs: 0, tod: 10, pos: null, snd: true, gfx: 'high', prizes: {}, rides: 0, pets: 0, house: null, pet: null });
+const FRESH = () => ({ peas: [], lands: [], cash: 60, bank: 0, up: [], dog: false, car: null, carC: null, ch: {}, v: 2, eng: 0, best: 0, jobs: 0, tod: 10, pos: null, snd: true, gfx: 'high', prizes: {}, rides: 0, pets: 0, house: null, pet: null });
 let save = FRESH(); save.v = 1;
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE) || '{}')); } catch (e) { /* storage may be blocked */ }
 save.v = 2;
@@ -223,12 +223,12 @@ function stepDrive(dt) {
   P.x = c.x; P.z = c.z; P.h = c.h; P.y = 0; P.vx = fx * c.v; P.vz = fz * c.v; placeCar(c);
 }
 function bump(c, nx, nz, g, fx, fz) { // bounce off something solid
-  const vx = fx * c.v + fz * c.lv, vz = fz * c.v - fx * c.lv, vn = vx * nx + vz * nz; if (vn >= 0) return; const j = -vn * 1.22, tx = -nz, tz = nx, vt = (vx * tx + vz * tz) * -.12, wx = vx + nx * j + tx * vt, wz = vz + nz * j + tz * vt; c.v = wx * fx + wz * fz; c.lv = wx * fz - wz * fx; c.yr = (c.yr || 0) + clamp((nx * fz - nz * fx) * g * j * .16, -2.2, 2.2); if (c === P.car && -vn > 7) hurt((-vn - 7) * 3.2, 'You hit that hard.'); if (-vn > 1.8) { const k = -vn; thud(Math.min(.8, k * .055), 380, .25); shake = Math.min(.55, k * .03); if (c.sp) { c.sp.vp += k * .05 * g; c.sp.vy += k * .04; } for (let i = 0; i < Math.min(16, k * 1.4); i++) puff(c.x + fx * g * 2 - nx * .3, .5, c.z + fz * g * 2 - nz * .3, i % 2 ? { c: [1.8, 1.2, .5], s: .05, l: .45, a: 1, sp: 7, vy: 1.5, g: 9 } : { c: [.6, .57, .53], s: .3, gr: 1.4, l: .9, a: .3, sp: 2 }); }
+  const vx = fx * c.v + fz * c.lv, vz = fz * c.v - fx * c.lv, vn = vx * nx + vz * nz; if (vn >= 0) return; const j = -vn * 1.22, tx = -nz, tz = nx, vt = (vx * tx + vz * tz) * -.12, wx = vx + nx * j + tx * vt, wz = vz + nz * j + tz * vt; c.v = wx * fx + wz * fz; c.lv = wx * fz - wz * fx; c.yr = (c.yr || 0) + clamp((nx * fz - nz * fx) * g * j * .16, -2.2, 2.2); if (-vn > 1.8) { const k = -vn; thud(Math.min(.8, k * .055), 380, .25); shake = Math.min(.55, k * .03); if (c.sp) { c.sp.vp += k * .05 * g; c.sp.vy += k * .04; } for (let i = 0; i < Math.min(16, k * 1.4); i++) puff(c.x + fx * g * 2 - nx * .3, .5, c.z + fz * g * 2 - nz * .3, i % 2 ? { c: [1.8, 1.2, .5], s: .05, l: .45, a: 1, sp: 7, vy: 1.5, g: 9 } : { c: [.6, .57, .53], s: .3, gr: 1.4, l: .9, a: .3, sp: 2 }); }
 }
 function hitCar(c, C, o, fx, fz) { // two cars exchange momentum, by mass
   const O = CAR[o.type], os = Math.sin(o.h), oc = Math.cos(o.h), M1 = VMASS[c.type], M2 = VMASS[o.type]; for (const g of [1, -1]) for (const q of [1, -1]) { const ax = c.x + fx * g * (C.L - C.w), az = c.z + fz * g * (C.L - C.w), bx = o.x + os * q * (O.L - O.w), bz = o.z + oc * q * (O.L - O.w), dx = bx - ax, dz = bz - az, d = hyp(dx, dz) || 1, r = C.w + O.w; if (d >= r) continue; const nx = dx / d, nz = dz / d, e = r - d, s1 = M2 / (M1 + M2); c.x -= nx * e * s1; c.z -= nz * e * s1; o.x += nx * e * (1 - s1); o.z += nz * e * (1 - s1);
     if (o.mode === 'ai' && !(o.halt > 0)) { o.bvx = os * o.v; o.bvz = oc * o.v; } const vx = fx * c.v + fz * c.lv, vz = fz * c.v - fx * c.lv, rv = (vx - (o.bvx || 0)) * nx + (vz - (o.bvz || 0)) * nz; o.moved = 1; if (rv <= 0) { placeCar(o); continue; } const J = 1.28 * rv / (1 / M1 + 1 / M2), k1 = J / M1, k2 = J / M2; const wx = vx - nx * k1, wz = vz - nz * k1; c.v = wx * fx + wz * fz; c.lv = wx * fz - wz * fx; c.yr = (c.yr || 0) - (nx * fz - nz * fx) * g * k1 * .22; o.bvx = (o.bvx || 0) + nx * k2; o.bvz = (o.bvz || 0) + nz * k2; o.bw = clamp((o.bw || 0) + (nx * oc - nz * os) * q * k2 * .3, -5, 5); if (o.mode === 'ai') o.halt = 3.5; o.slide = true;
-    if (rv > 4) crashT = time; if (c === P.car && rv > 8) hurt((rv - 8) * 3, 'That was a proper crash.'); if (rv > 1.5) { thud(Math.min(.75, rv * .055), 850, .2); thud(Math.min(.4, rv * .03), 2600, .1); shake = Math.min(.45, rv * .022); for (let i = 0; i < Math.min(14, rv * 1.3); i++) puff((ax + bx) / 2, .6, (az + bz) / 2, { c: [1.8, 1.3, .6], s: .045, l: .5, a: 1, sp: 6, vy: 1.6, g: 9 }); } placeCar(o); }
+    if (rv > 4) crashT = time; if (rv > 1.5) { thud(Math.min(.75, rv * .055), 850, .2); thud(Math.min(.4, rv * .03), 2600, .1); shake = Math.min(.45, rv * .022); for (let i = 0; i < Math.min(14, rv * 1.3); i++) puff((ax + bx) / 2, .6, (az + bz) / 2, { c: [1.8, 1.3, .6], s: .045, l: .5, a: 1, sp: 6, vy: 1.6, g: 9 }); } placeCar(o); }
 }
 function stepSliding(dt) { // cars that have been shunted skid to a stop
   for (const o of cars) { if (!o.slide || o === P.car) { o.slide = o === P.car ? false : o.slide; continue; } const s = hyp(o.bvx, o.bvz), k = s > 0 ? Math.max(0, s - 7.5 * dt) / s : 0; o.bvx *= k; o.bvz *= k; o.bw *= Math.exp(-dt * 2.6); o.x += o.bvx * dt; o.z += o.bvz * dt; o.h += o.bw * dt; const h = collide(o, CAR[o.type].w, 0, true); if (h && h.t !== 'h') { const v = o.bvx * h.nx + o.bvz * h.nz; if (v < 0) { o.bvx -= v * h.nx * 1.3; o.bvz -= v * h.nz * 1.3; } } if (s < .05 && Math.abs(o.bw) < .05) { o.slide = false; o.bvx = o.bvz = o.bw = 0; } placeCar(o); }
@@ -288,7 +288,7 @@ function prompt() {
 
 // ---------- HUD and map ----------
 let toastT = 0; function toast(h, p, d = 4) { const t = $('toast'); t.children[0].textContent = named(h); t.children[1].textContent = named(p || ''); t.style.opacity = 1; toastT = d; }
-function hud() { $('sPea').textContent = `${save.peas.length} / 40`; $('sLand').textContent = `${save.lands.length} / ${LANDS.length} places`; $('sCash').firstChild.data = `${gbp(save.cash)}`; $('sBank').textContent = `Bank ${gbp(save.bank)}`; $('sHp').textContent = `♥ ${Math.ceil(save.hp)}`; $('speed').hidden = !P.car; document.body.classList.toggle('driving', !!P.car); }
+function hud() { $('sPea').textContent = `${save.peas.length} / 40`; $('sLand').textContent = `${save.lands.length} / ${LANDS.length} places`; $('sCash').firstChild.data = `${gbp(save.cash)}`; $('sBank').textContent = `Bank ${gbp(save.bank)}`; $('speed').hidden = !P.car; document.body.classList.toggle('driving', !!P.car); }
 function hudJob() { const e = $('job'), t = target(), own = !!way && !busy(); e.hidden = !t; if (!t) return; const d = Math.round(hyp(t.x - P.x, t.z - P.z) / 10) * 10, a = job ? clock(job.race ? job.t : Math.max(0, job.left)) : `${d} m`, b = job ? `${t.n}, ${d} m` : t.n; if (e._k !== a + b + own) { e._k = a + b + own; if (!e.children.length) { e.innerHTML = '<div><b></b><span></span></div><button aria-label="Turn off waypoint">✕</button>'; e.children[1].addEventListener('pointerdown', v => { v.preventDefault(); v.stopPropagation(); endWay(); }); e.children[1].onclick = endWay; } e.children[1].hidden = !own; e.firstChild.children[0].textContent = a; e.firstChild.children[1].textContent = b; } }
 const MS = 1.25, base = document.createElement('canvas');
 function drawBase() {
@@ -300,7 +300,7 @@ function glyph(g, a, b, k, kind, c, rot = 0) { // the player's car, the safehous
   g.save(); g.translate(a, b); g.rotate(rot); g.scale(k, k); g.beginPath(); g.arc(0, 0, 11, 0, 7); g.fillStyle = c; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#fff'; g.beginPath();
   if (kind === 'car') { g.moveTo(-7, 3); g.lineTo(-7, 0); g.lineTo(-4.5, -.8); g.lineTo(-2.8, -4.2); g.lineTo(3, -4.2); g.lineTo(5, -.8); g.lineTo(7, 0); g.lineTo(7, 3); g.closePath(); g.fill(); for (const x of [-3.8, 3.8]) { g.beginPath(); g.arc(x, 3.2, 2, 0, 7); g.fillStyle = '#1c1319'; g.fill(); } }
   else if (kind === 'home') { g.moveTo(0, -6.5); g.lineTo(7, -.5); g.lineTo(5, -.5); g.lineTo(5, 5.5); g.lineTo(1.5, 5.5); g.lineTo(1.5, 1.5); g.lineTo(-1.5, 1.5); g.lineTo(-1.5, 5.5); g.lineTo(-5, 5.5); g.lineTo(-5, -.5); g.lineTo(-7, -.5); g.closePath(); g.fill(); }
-  else if (kind === 'pack') { g.fillRect(-2.2, -7, 4.4, 14); g.fillRect(-7, -2.2, 14, 4.4); }
+
   else { g.font = '900 15px Overpass,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('£', 0, 1); } g.restore();
 }
 let mapPins = []; // what is drawn on the big map, where it was drawn, and what a tap on it does
@@ -313,7 +313,7 @@ function pins(g, X, k, full, rot = 0) { // X maps world to screen
   const put = (at, r, m, c, o) => L.push({ a: at[0], b: at[1], r, m, c, ...o }), near = (q, d) => full || hyp(q.x - P.x, q.z - P.z) < d, go = (x, z, n) => () => { if (!busy()) setWay(x, z, n); };
   if (path && target()) { g.beginPath(); const s = X(P.x, P.z); g.moveTo(...s); for (const p of path) g.lineTo(...X(...p)); g.lineTo(...X(target().x, target().z)); g.lineWidth = 6 * k; g.lineJoin = 'round'; g.strokeStyle = '#ff2f86'; g.stroke(); }
   const small = full ? clamp(z0 * 1.15, .55, 1) : 1; PEAS.forEach((p, i) => { if (!save.peas.includes(i) && hyp(p[0] - P.x, p[1] - P.z) < far) put(X(...p), 5 * k * small, 1, '#ff5c9e', { f: go(...p, 'Sweet peas') }); });
-  if (!full || z0 > .8) for (const p of PACKS) if (!(p.t > 0) && near(p, 130)) put(X(p.x, p.z), 6.5 * k, 1.2, '#1f9d55', { kind: 'pack', f: go(p.x, p.z, 'Health pack') });
+
   LANDS.forEach((l, i) => { const got = save.lands.includes(i); if (near(l, 190)) put(X(l.x, l.z), (full ? 8 : 5) * k * (full ? Math.max(.75, small) : 1), 3, got ? '#4b1340' : '#8d8a90', { t: full && !got ? '?' : '', l: got && full ? l.n : '', f: () => got ? pickLand(l) : go(l.x, l.z, 'Somewhere new')() }); });
   if (!busy()) for (const s of STARTS) if (near(s, 190)) put(X(s.x, s.z), 9 * k, 5, '#0f6b7a', { t: { chips: 'D', taxi: 'T', race: 'R', garage: 'E' }[s.k], f: go(s.x, s.z, s.n) });
   for (const [q, n] of [[CASHM, 'Cash machine'], [HUB, 'Banking Hub']]) if (near(q, 150)) put(X(q.x, q.z), G * 8.8, 5, '#1f5fa8', { kind: 'bank', f: go(q.x, q.z, n) });

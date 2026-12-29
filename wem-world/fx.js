@@ -14,6 +14,7 @@ function initPost() {
   float lm(vec3 c){return sqrt(dot(c,vec3(.3,.59,.11)));}
   vec3 aa(){vec3 M=tp(u);float m=lm(M),a=lm(tp(u+vec2(-.5,-.5)*px)),b1=lm(tp(u+vec2(.5,-.5)*px)),c=lm(tp(u+vec2(-.5,.5)*px)),d=lm(tp(u+vec2(.5,.5)*px)),lo=min(m,min(min(a,b1),min(c,d))),hi=max(m,max(max(a,b1),max(c,d)));vec3 o=M;
     if(hi-lo>max(.02,hi*.07)){vec2 g=vec2((c+d)-(a+b1),(a+c)-(b1+d));float r=max((a+b1+c+d)*.03,.004);g=clamp(g/(min(abs(g.x),abs(g.y))+r),-8.,8.)*px;vec3 A=.5*(tp(u+g*(1./3.-.5))+tp(u+g*(2./3.-.5))),B=A*.5+.25*(tp(u-g*.5)+tp(u+g*.5));float l=lm(B);o=l<lo||l>hi?A:B;}
+    o*=1.+clamp((m-(a+b1+c+d)*.25)/max(m,.06),-.12,.12)*1.1;
     return o/max(1.-max(o.r,max(o.g,o.b)),.004);}
   void main(){vec3 c=aa();if(k>0.){c+=texture2D(b,u).rgb*k;if(sp.z>0.)c+=texture2D(ry,u).rgb;}
   float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.07-.2*night);c*=mix(vec3(1.),vec3(.86,.95,1.13),night*.6);vec2 v=u-.5;c*=1.-dot(v,v)*.5;gl_FragColor=vec4(c,1.);

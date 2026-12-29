@@ -18,7 +18,7 @@ const inSight = (x, z, near) => { const dx = x - viewCone.x, dz = z - viewCone.z
 function turned20() { const a = Math.atan2(viewCone.fx, viewCone.fz); if (Math.abs(ang(a - viewCone.drawn)) < .17) return false; viewCone.drawn = a; return true; }
 
 // ---------- quality steps, cheapest loss first ----------
-const QUAL = [{ r: 9 }, { r: 1 }, { r: .85 }, { r: .72 }, { r: .72, bloom: 0 }, { r: .72, bloom: 0, grass: 0 }, { r: .72, bloom: 0, grass: 0, sun: 0 }, { r: .62, bloom: 0, grass: 0, sun: 0 }];
+const QUAL = [{ r: 9 }, { r: 1.25 }, { r: 1.25, bloom: 0 }, { r: 1, bloom: 0 }, { r: 1, bloom: 0, grass: 0 }, { r: 1, bloom: 0, grass: 0, sun: 0 }, { r: .85, bloom: 0, grass: 0, sun: 0 }]; // the picture itself is softened last and least, because it blurs cars and lettering
 const qual = { l: 0, t: 0, n: 0, good: 0, upAt: -1e9, hold: 0, wait: 30000 };
 const fullRes = () => save.gfx === 'high' ? Math.min(devicePixelRatio, TOUCH ? 1.5 : 2) : Math.min(1, devicePixelRatio);
 function setQuality(l) {

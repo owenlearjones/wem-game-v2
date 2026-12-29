@@ -56,7 +56,7 @@ button:focus-visible{outline:3px solid var(--pea);outline-offset:3px}
 #pause .cols>div>*+h3{margin-top:24px}
 .sets button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:14px;text-align:left;background:#ffffff1c;margin-bottom:9px;padding:11px 14px 8px;line-height:1.3}.sets small{display:block;font-weight:500;font-size:14px;opacity:.85}.sets i{font-style:normal;flex:none;min-width:54px;text-align:center;border-radius:20px;padding:7px 11px 4px;background:#0005}.sets [aria-checked=true] i{background:var(--pea);color:#2b0522}
 #tSet{max-width:520px;margin-top:14px}#tSet button{background:#1c1319b3}
-#fade{inset:0;opacity:0;background:#120a10}#hurt{inset:0;opacity:0;background:radial-gradient(#0000 45%,#b3121fcc)}
+#fade{inset:0;opacity:0;background:#120a10}
 #key{position:absolute;right:14px;bottom:14px;margin:0;background:var(--plate);border-radius:6px;padding:10px 14px 6px;font-size:14px;font-weight:700;line-height:1.55;pointer-events:none}#key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
 .qs button{display:block;width:100%;text-align:left;background:#ffffff1c;margin-bottom:9px;padding:12px 14px 9px;line-height:1.35;font-weight:500}
 .qs button b{display:block;font-size:17px}
@@ -107,9 +107,9 @@ button:focus-visible{outline:3px solid var(--pea);outline-offset:3px}
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="3D view of Wem"></canvas>
-<div class="hud" id="stats" hidden><span><i></i><span id="sPea">0 / 40</span></span><span id="sLand">0 / 0 places</span><span id="sCash">£0<small> cash</small></span><span id="sBank">Bank £0</span><span id="sHp" aria-label="Health">♥ 100</span><span id="sTime">10:00</span></div>
+<div class="hud" id="stats" hidden><span><i></i><span id="sPea">0 / 40</span></span><span id="sLand">0 / 0 places</span><span id="sCash">£0<small> cash</small></span><span id="sBank">Bank £0</span><span id="sTime">10:00</span></div>
 <div class="hud" id="place" hidden><canvas id="mini" width="380" height="380" role="button" tabindex="0" aria-label="Open the map"></canvas><div id="plate">High Street</div></div>
-<div class="hud" id="hurt" aria-hidden="true"></div><div class="hud" id="fade" aria-hidden="true"></div>
+<div class="hud" id="fade" aria-hidden="true"></div>
 <div class="hud" id="speed" hidden><span>0</span><small>mph</small></div>
 <div class="hud" id="prompt" hidden></div>
 <div class="hud" id="job" hidden></div>
@@ -126,7 +126,7 @@ button:focus-visible{outline:3px solid var(--pea);outline-offset:3px}
   <div id="mWho"></div>
   <div class="row"><button class="go" id="start" disabled>Loading the map…</button><button class="ghost" id="fresh" hidden>New game</button><button class="ghost" id="mLook" hidden>Your character</button><button class="ghost" id="mHelp" aria-expanded="false" aria-controls="help" hidden>How to play</button><button class="ghost" id="mSet" aria-expanded="false" aria-controls="tSet" hidden>Settings</button></div>
   <div id="tSet" class="sets" hidden></div>
-  <div id="help" hidden><b>On a phone:</b> left thumb moves, right thumb looks around. In a car, slide your left thumb to steer and hold Go or Brake. Tap the small map to open the big one. Tap the pink button when it appears to talk, get in a car or sit down.<br><b>On a computer:</b> W A S D to move, mouse to look, Shift to run, Space to jump, E to talk or get in, M for the map, X to turn off a waypoint.<br><b>Money:</b> cash you carry can get lost if you are badly hurt. Pay it in at the machine outside the Co-op and it is safe.<br><b>Going inside:</b> walk up to the door of any pub, shop, cafe or barber and press E or Use. Then walk up to things to use them.<br><b>Carnival:</b> it is on the recreation ground, marked C on the map. Walk up to a ride or stall to have a go.<br><b>Health packs:</b> white boxes with a green cross, dotted round town. Each gives 50 health and comes back a minute and a half later.<br><b>A home:</b> walk up to the front door of almost any house and press E or Use to move in. You can move again whenever you like. It is marked on the map.<br><b>A pet:</b> open the menu and tap Choose a pet. Yours follows you round, comes into shops and sniffs out sweet peas. Press R, or use the menu, to send it home or call it back.</div>
+  <div id="help" hidden><b>On a phone:</b> left thumb moves, right thumb looks around. In a car, slide your left thumb to steer and hold Go or Brake. Tap the small map to open the big one. Tap the pink button when it appears to talk, get in a car or sit down.<br><b>On a computer:</b> W A S D to move, mouse to look, Shift to run, Space to jump, E to talk or get in, M for the map, X to turn off a waypoint.<br><b>Money:</b> you can pay with cash or by card. Pay in or take out cash at the machine outside the Co-op.<br><b>Going inside:</b> walk up to the door of any pub, shop, cafe or barber and press E or Use. Then walk up to things to use them.<br><b>Carnival:</b> it is on the recreation ground, marked C on the map. Walk up to a ride or stall to have a go.<br><b>A home:</b> walk up to the front door of almost any house and press E or Use to move in. You can move again whenever you like. It is marked on the map.<br><b>A pet:</b> open the menu and tap Choose a pet. Yours follows you round, comes into shops and sniffs out sweet peas. Press R, or use the menu, to send it home or call it back.</div>
   <div id="credit">Streets and buildings © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Building heights, roof shapes, sheds, hedges, walls and trees: contains public sector information licensed under the Open Government Licence v3.0, © Environment Agency (LiDAR). Distant hills: Terrain Tiles (Mapzen), including Environment Agency LiDAR and NASA/USGS SRTM. Surface scans: Poly Haven (CC0). Some passers-by: Microsoft Rocketbox (MIT). Business names are used only to set the scene. This is a fan-made game and none of them has endorsed it. The town centre, landmarks and many of the estates are based on listed building records and photographs, with some details estimated. Colours, doors and windows elsewhere are estimated, and people and cars are imagined. The colours and furniture inside the White Lion, Castle, Fox Inn, Tilley Raven and Warbling Tit follow photographs, as do some details in a few shops and cafes. Room layouts, the other insides, all games, menus, prices and conversations, and the carnival's layout are imagined.</div>
 </section>
 
@@ -158,7 +158,7 @@ button:focus-visible{outline:3px solid var(--pea);outline-offset:3px}
 
 <section class="sheet" id="map" hidden><canvas id="big"></canvas>
   <div id="maptop"><p>Tap anywhere to set a waypoint. Tap a place you have found to travel there. Drag to move, pinch or scroll to zoom.</p><div><button id="mapX">Close map</button><button id="wayX" hidden>Turn off waypoint</button></div></div>
-  <p id="key"><i style="background:#e0571c"></i>Wem Carnival<br><i style="background:#0f6b7a"></i>Odd jobs<br><i style="background:#ff5c9e"></i>Sweet peas<br><i style="background:#e0357e"></i>Your car<br><i style="background:#b07a08"></i>Your house<br><i style="background:#1f5fa8"></i>Cash and bank<br><i style="background:#1f9d55"></i>Health packs</p>
+  <p id="key"><i style="background:#e0571c"></i>Wem Carnival<br><i style="background:#0f6b7a"></i>Odd jobs<br><i style="background:#ff5c9e"></i>Sweet peas<br><i style="background:#e0357e"></i>Your car<br><i style="background:#b07a08"></i>Your house<br><i style="background:#1f5fa8"></i>Cash and bank</p>
   <div id="pick" hidden></div>
 </section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -166,32 +166,32 @@ button:focus-visible{outline:3px solid var(--pea);outline-offset:3px}
 <script src="survey.js?v=1"></script>
 <script src="hills.js?v=1"></script>
 <script src="free.js?v=2"></script>
-<script src="build.js?v=2"></script>
+<script src="build.js?v=3"></script>
 <script src="roofs.js?v=1"></script>
 <script src="trees.js?v=1"></script>
 <script src="town.js?v=1"></script>
-<script src="fx.js?v=1"></script>
-<script src="people.js?v=1"></script>
+<script src="fx.js?v=2"></script>
+<script src="people.js?v=2"></script>
 <script src="hero.js?v=1"></script>
-<script src="life.js?v=3"></script>
-<script src="pets.js?v=1"></script>
-<script src="home.js?v=3"></script>
-<script src="shops.js?v=7"></script>
-<script src="insides.js?v=6"></script>
-<script src="real.js?v=1"></script>
-<script src="wemhigh.js?v=1"></script>
-<script src="places.js?v=1"></script>
+<script src="life.js?v=4"></script>
+<script src="pets.js?v=2"></script>
+<script src="home.js?v=4"></script>
+<script src="shops.js?v=8"></script>
+<script src="insides.js?v=7"></script>
+<script src="real.js?v=2"></script>
+<script src="wemhigh.js?v=2"></script>
+<script src="places.js?v=2"></script>
 <script src="everywhere.js?v=1"></script>
 <script src="streets.js?v=1"></script>
 <script src="lowehill.js?v=2"></script>
 <script src="school.js?v=1"></script>
 <script src="country.js?v=1"></script>
-<script src="perf.js?v=1"></script>
-<script src="vehicles.js?v=1"></script>
-<script src="streetlife.js?v=3"></script>
+<script src="perf.js?v=2"></script>
+<script src="vehicles.js?v=2"></script>
+<script src="streetlife.js?v=4"></script>
 <script src="sound.js?v=1"></script>
 <script src="play.js?v=5"></script>
 <script src="carnival.js?v=4"></script>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>

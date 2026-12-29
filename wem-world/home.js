@@ -1,11 +1,11 @@
-// Your house: any front door in town. Its inside, and the health packs dotted round town. Loaded after life.js, before game.js.
+// Your house: any front door in town. Its inside. Loaded after life.js, before game.js.
 // The rooms sit right behind the front door you chose, so the windows look out on the real street.
 const HOME = { x: -487.62, z: -55.72, nx: -.99815, nz: .06086, U: 3.72, V: 3.6, H: 2.55 }; // u runs south along the front, v runs out towards the road
 HOME.at = (u, v) => [HOME.x + HOME.nz * u + HOME.nx * v, HOME.z - HOME.nx * u + HOME.nz * v];
 HOME.of = (x, z) => { const a = x - HOME.x, b = z - HOME.z; return [a * HOME.nz - b * HOME.nx, a * HOME.nx + b * HOME.nz]; };
 HOME.turn = (du, dv) => Math.atan2(HOME.nz * du + HOME.nx * dv, -HOME.nx * du + HOME.nz * dv); // which way someone faces
 const HOUSE = [[-3.72, -.5, -.09, .07], [.5, 3.72, -.09, .07], [-3.25, -1.15, .07, .98], [-2.65, -1.75, 1.7, 2.2], [-2.8, -1.4, 3.2, 3.6], [3.08, 3.72, .07, 3.6], [1.35, 2.05, 1.95, 2.65], [-3.72, -1.72, -2.95, -1.35], [1.2, 2.55, -3.6, -3.02], [.95, 2.2, -.72, -.09], [2.72, 3.72, -3.6, -.09]]; // walls and furniture: u from, to, v from, to
-const PACKS = [], PACKT = 90, PACKHP = 50; let homeM = null, homeSh = null, packIM = null, fadeT = 0;
+let homeM = null, homeSh = null, fadeT = 0;
 
 function homeWalls(o, r) { const HOME = curRoom(), ROOM = inn ? inn.box : HOUSE; // keeps you inside the room and out of the furniture
   let [u, v] = HOME.of(o.x, o.z), hit = null; const U = HOME.U - r, V = HOME.V - r; for (const [a, b, c, d] of ROOM) { const x = clamp(u, a, b), y = clamp(v, c, d), p = u - x, q = v - y, D = hyp(p, q); if (D >= r) continue; if (D > 1e-4) { u = x + p / D * r; v = y + q / D * r; hit = [p / D, q / D]; } else { const e = [u - a, b - u, v - c, d - v], i = e.indexOf(Math.min(...e)); hit = [[-1, 0], [1, 0], [0, -1], [0, 1]][i]; if (i < 2) u = i ? b + r : a - r; else v = i > 2 ? d + r : c - r; } }
@@ -59,17 +59,7 @@ function buildHome() {
   homeM.renderOrder = 201; hero.mesh.renderOrder = 202; { const m = new T.Mesh(new T.PlaneGeometry(.01, .01), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false })); m.position.y = 1; m.frustumCulled = false; m.renderOrder = 200; m.onBeforeRender = r => r.clearDepth(); homeM.add(m); } // the rooms are drawn over the street, so next door's walls never poke through a narrow house
   const tv = homeM.tv = new T.Mesh(new T.PlaneGeometry(1, .56), new T.MeshBasicMaterial({ color: '#0c0f14', fog: false })); tv.renderOrder = 201; tv.position.set(-2.1, .86, 3.37); tv.rotation.y = Math.PI; homeM.add(tv); levelRoom(homeM);
   homeSh = new T.Mesh(new T.CircleGeometry(.36, 20), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .3, depthWrite: false, fog: false })); homeSh.rotation.x = -Math.PI / 2; homeSh.visible = false; scene.add(homeSh);
-  // health packs: beside the pavements, well spread out
-  for (const gap of [150, 105]) for (const r of roads) { if (PACKS.length > 38 || r.priv || r.c > 3 || !paved(r)) continue; for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i], L = hyp(b[0] - a[0], b[1] - a[1]); if (L < 5) continue; const nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L; for (const g of [1, -1]) { const o = HW[r.c] + 1.3, x = (a[0] + b[0]) / 2 + nx * o * g, z = (a[1] + b[1]) / 2 + nz * o * g; if (hyp(x, z) > (gap > 120 ? 1150 : 420) || PACKS.some(p => hyp(p.x - x, p.z - z) < gap) || onRoad(x, z, .5) || nearRail(x, z) < 6 || inWater(x, z)) continue; if (collide({ x, z }, .7, 0) || buildingAt(x, z) || KEEPOUT.some(k => hyp(k[0] - x, k[1] - z) < 7)) continue; PACKS.push({ x, z, t: 0 }); break; } } }
-  packIM = new T.InstancedMesh(merge([[box(.52, .38, .24), '#f4f6f4', [0, 0, 0]], [box(.54, .05, .26), '#cfd6d2', [0, .06, 0]], [box(.2, .05, .06), '#3b4252', [0, .23, 0]], ...[-1, 1].flatMap(s => [[box(.085, .24, .012), '#1f9d55', [0, -.02, s * .126]], [box(.24, .085, .013), '#1f9d55', [0, -.02, s * .126]]])]), stdMat('refl=.12;'), PACKS.length); packIM.castShadow = true; packIM.frustumCulled = false; packIM.reach = 1e9; scene.add(packIM); packIM.glow = new T.InstancedMesh(new T.RingGeometry(.42, .52, 24).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#4be08a', transparent: true, opacity: .75, depthWrite: false }), PACKS.length); packIM.glow.frustumCulled = false; scene.add(packIM.glow);
 }
-const packO = { m: null };
-function stepPacks(dt) { // each one comes back a minute and a half after it is taken
-  const o = packO.m || (packO.m = new T.Object3D()); PACKS.forEach((p, i) => {
-    if (p.t > 0) p.t -= dt; const d = hyp(p.x - P.x, p.z - P.z); if (!(p.t > 0) && d < (P.car ? 2.8 : 1.5) && !P.home) { if (save.hp < HPMAX()) { const n = Math.min(PACKHP, Math.ceil(HPMAX() - save.hp)); save.hp = Math.min(HPMAX(), save.hp + PACKHP); p.t = PACKT; tone(660, .18, .12, 'triangle'); tone(990, .3, .12, 'triangle', .12); toast('Health pack', `${n} health back. Another will turn up here before long.`, 2.5); hud(); store(); } else if (!p.told) { p.told = 1; toast('Health pack', "You're at full health. It'll be here when you need it.", 2.5); } } else if (d > 12) p.told = 0;
-    const s = p.t > 0 || d > 260 ? 0 : 1; o.position.set(p.x, .62 + Math.sin(time * 2.2 + i) * .07, p.z); o.rotation.set(0, time * 1.1 + i, 0); o.scale.setScalar(s); o.updateMatrix(); packIM.setMatrixAt(i, o.matrix); o.position.y = .07; o.rotation.set(0, 0, 0); o.updateMatrix(); packIM.glow.setMatrixAt(i, o.matrix); }); packIM.instanceMatrix.needsUpdate = packIM.glow.instanceMatrix.needsUpdate = true;
-}
-
 // ---------- coming and going ----------
 function fade(f) { const e = $('fade'); e.style.transition = 'none'; e.style.opacity = 1; f(); requestAnimationFrame(() => requestAnimationFrame(() => { e.style.transition = 'opacity .7s'; e.style.opacity = 0; })); }
 const YARD = { x: KENNEL.x, z: KENNEL.z, h: KENNEL.h }, HOUSES = [];
@@ -95,11 +85,11 @@ function goIn(spot) {
 function goOut(quiet) {
   if (inn) return leaveShop(quiet); if (!P.home) return; const f = () => { P.home = false; P.sit = null; homeM.visible = homeSh.visible = false; Object.assign(KENNEL, YARD); P.x = SAFE.x; P.z = SAFE.z; P.vx = P.vz = 0; P.h = yaw = HOME.turn(0, 1); pitch = .16; if (dog.mode === 'with') dogBeside(); else if (dog.mode !== 'gone') dogHome(); }; if (quiet) f(); else { fade(f); thud(.25, 260); }
 }
-function sleepNow() { fade(() => { tod = 8; save.hp = HPMAX(); if (rainTo) weatherT = 0; [P.x, P.z] = HOME.at(-1.4, -2.15); P.h = yaw = HOME.turn(1, 0); P.vx = P.vz = 0; }); keep(); hud(); toast('Morning', 'You feel human again. Game saved.'); }
+function sleepNow() { fade(() => { tod = 8; if (rainTo) weatherT = 0; [P.x, P.z] = HOME.at(-1.4, -2.15); P.h = yaw = HOME.turn(1, 0); P.vx = P.vz = 0; }); keep(); hud(); toast('Morning', 'You feel human again. Game saved.'); }
 function carRound() { const c = cars[0], k = kerb(SAFE.x, SAFE.z), n = nearRoad(SAFE.x, SAFE.z, 60, r => r.c < 5).s; Object.assign(c, { x: k.x, z: k.z, h: Math.atan2(n.bx - n.ax, n.bz - n.az), mode: 'park', v: 0, lv: 0, slide: false, roll: 0, pitch: 0, moved: 1 }); placeCar(c); keep(); toast('Your car is outside', 'A neighbour brought it round for you.'); }
 function kitchenMenu() {
-  const eat1 = (n, c, h, s) => ({ t: c ? `${n}, ${gbp(c)}` : n, s, f: () => { if (!afford(c)) return toast(`That costs ${gbp(c)}`, 'The cupboard is bare and so is your pocket.'); if (c) pay(c); save.hp = Math.min(HPMAX(), save.hp + h); store(); hud(); chime(); toast(n, s, 3); } }), up = save.up.includes('kitchen');
-  talk([['', up ? 'Everything works, everything shines. You could cook for the whole street.' : 'One ring works. The kettle is the best thing in here.']], null, [eat1('Cup of tea', 0, 5, 'Adds a little health'), eat1('Beans on toast', 1, 15, 'Adds some health'), ...(up ? [eat1('A proper roast', 4, 60, 'Adds plenty of health')] : []), { t: 'Leave it' }]);
+  const eat1 = (n, c, s) => ({ t: c ? `${n}, ${gbp(c)}` : n, s, f: () => { if (!afford(c)) return toast(`That costs ${gbp(c)}`, 'The cupboard is bare and so is your pocket.'); if (c) pay(c); store(); hud(); chime(); toast(n, s, 3); } }), up = save.up.includes('kitchen');
+  talk([['', up ? 'Everything works, everything shines. You could cook for the whole street.' : 'One ring works. The kettle is the best thing in here.']], null, [eat1('Cup of tea', 0, 'Milk in last'), eat1('Beans on toast', 1, 'Plenty of butter'), ...(up ? [eat1('A proper roast', 4, 'With all the trimmings')] : []), { t: 'Leave it' }]);
 }
 function homePrompt() { // [words, action] for whatever you are standing by
   if (inn) return innPrompt();

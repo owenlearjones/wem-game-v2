@@ -22,7 +22,7 @@ async function loadPeople() {
     FOLK.push(...await Promise.all([1, 2, 3].map(async i => {
       const [g, img] = await Promise.all([L.loadAsync(`people/p${i}.glb?v=67`), new T.ImageLoader().loadAsync(`people/p${i}.webp?v=67`)]);
       let src = img; if (small) { src = document.createElement('canvas'); src.width = img.width / 2; src.height = img.height / 2; src.getContext('2d').drawImage(img, 0, 0, src.width, src.height); }
-      const map = new T.Texture(src); map.flipY = false; map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true;
+      const map = new T.Texture(src); map.flipY = false; map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true; once(map);
       const lod = []; let sk; g.scene.updateMatrixWorld(true); g.scene.traverse(m => { if (m.isSkinnedMesh) { lod[+m.name.slice(3)] = m.geometry; sk = m.skeleton; } });
       const B = sk.bones, par = B.map(b => B.indexOf(b.parent)), up = par.map(p => new T.Vector3(0, 1, 0).applyQuaternion(p < 0 ? bq.identity() : B[p].getWorldQuaternion(bq).invert())), out = par.map(p => new T.Vector3(0, 0, 1).applyQuaternion(p < 0 ? bq.identity() : B[p].getWorldQuaternion(bq).invert()));
       const clip = n => { const c = g.animations.find(a => a.name === n), q = B.map(b => c.tracks.find(t => t.name === b.name + '.quaternion').values), p = c.tracks.find(t => t.name.endsWith('.position')); return { q, p: p.values, n: p.times.length, d: c.duration }; };

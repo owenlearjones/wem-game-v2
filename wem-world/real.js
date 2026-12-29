@@ -12,7 +12,7 @@ async function loadSurfaces() {
   const c = document.createElement('canvas'); c.width = c.height = RQ; const g = c.getContext('2d', { willReadFrequently: true }), dir = RQ > 600 ? 'tex/' : 'tex/s/';
   const get = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   try { const im = await Promise.all([...Array(20).keys()].map(i => get(`${dir}${i >> 1}${i & 1 ? 'n' : 'c'}.jpg?v=2`)));
-    im.forEach((m, i) => { g.drawImage(m, 0, 0, RQ, RQ); (i & 1 ? texN : texA).image.data.set(g.getImageData(0, 0, RQ, RQ).data, (i >> 1) * RQ * RQ * 4); }); texA.needsUpdate = texN.needsUpdate = true; rReady.value = 1; } catch (e) { console.warn('Surface pictures did not load, using plain colours'); }
+    im.forEach((m, i) => { g.drawImage(m, 0, 0, RQ, RQ); (i & 1 ? texN : texA).image.data.set(g.getImageData(0, 0, RQ, RQ).data, (i >> 1) * RQ * RQ * 4); }); once(texA).needsUpdate = once(texN).needsUpdate = true; rReady.value = 1; } catch (e) { console.warn('Surface pictures did not load, using plain colours'); }
 }
 const G3 = a => a.map(v => v.toFixed(4)).join(',');
 function withTex(m, extra = {}, decl = '') { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); Object.assign(s.uniforms, { tA: { value: texA }, tN: { value: texN }, rOK: rReady }, extra); s.fragmentShader = s.fragmentShader.replace('#include <common>', `uniform highp sampler2DArray tA,tN;uniform float rOK;${decl}
@@ -80,7 +80,7 @@ const shopTex = (() => {
     () => { for (let x = 66; x < W; x += 142) { box(x - 40, 12, 80, 5, '#8a5d38'); box(x - 2, 0, 5, 12, '#2a2725'); for (const s of [-1, 1]) { const u = x + s * 54; box(u - 12, 40, 24, 6, '#5a3b25'); box(u - 12, 0, 3, 44, '#5a3b25'); box(u + 9, 0, 3, 44, '#5a3b25'); box(u - 4, 0, 2, 42, '#5a3b25'); box(u + 2, 0, 2, 42, '#5a3b25'); } box(x - 4, 17, 8, 14, '#e8e4da'); for (let i = 0; i < 7; i++) dot(x + (r() - .5) * 15, 34 + r() * 9, 3.5, pick(PET)); for (const s of [-24, 20]) { box(x + s, 17, 9, 8, '#f0ede6'); box(x + s - 3, 17, 15, 2, '#f0ede6'); } } poster(396, 116, 38, 54); },
     () => { }];
   for (let k = 0; k < 18; k++) { g.clearRect(0, 0, W, H); if (k < 9) { box(0, 0, W, H, wall[k]); const G = g.createLinearGradient(0, 0, 0, H); G.addColorStop(0, 'rgba(255,255,255,.12)'); G.addColorStop(1, 'rgba(0,0,0,.35)'); back[k](); g.fillStyle = G; g.fillRect(0, 0, W, H); } else front[k - 9](); const d = g.getImageData(0, 0, W, H).data; for (let y = 0; y < H; y++) data.set(d.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), (k * H + y) * W * 4); }
-  const t = new T.DataArrayTexture(data, W, H, 18); t.format = T.RGBAFormat; t.wrapS = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; return t;
+  const t = new T.DataArrayTexture(data, W, H, 18); t.format = T.RGBAFormat; t.wrapS = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; return once(t);
 })();
 { const f = glassMat.onBeforeCompile; glassMat.onBeforeCompile = s => { f(s); s.uniforms.tShop = { value: shopTex }; s.fragmentShader = s.fragmentShader.replace('#include <common>', 'uniform highp sampler2DArray tShop;\n  #include <common>'); }; }
 
