@@ -31,7 +31,7 @@ function funPrompt() {
 
 // ---------- prizes ----------
 const PRIZES = [['Bouncy ball', 'Carnival keyring', 'Stick of rock', 'Paper windmill'], ['Toy snake', 'Inflatable hammer', 'Light-up yo-yo', 'Cuddly penguin'], ['Giant teddy', 'Giant pineapple', 'Enormous unicorn', 'Teddy the size of a sofa']];
-function prize(level, h) { const n = PRIZES[level][Math.random() * 4 | 0]; save.prizes ||= {}; save.prizes[n] = (save.prizes[n] || 0) + 1; store(); chime(); if (level > 1) for (let i = 0; i < 5; i++) tone(880 + i * 180, .3, .1, 'triangle', .3 + i * .09); toast(h, `You win: ${n.toLowerCase()}.`, 5); }
+function prize(level, h) { const n = PRIZES[level][Math.random() * 4 | 0]; save.prizes ||= {}; save.prizes[n] = (save.prizes[n] || 0) + 1; store(); chime(); if (level > 1) for (let i = 0; i < 5; i++) tone(880 + i * 180, .3, .1, 'triangle', .3 + i * .09); toast(h, `You win ${an(n)}. It is in Your prizes, in the Menu.`, 5); setTimeout(() => { if (state === 'play' && !fun && !P.car && !talkQ) wonPrize(n, h); }, 900); }
 
 // ---------- throwing things at things ----------
 // S: { x, z, a, targets: [{ p: [x,y,z], r, up: [indexes it stands on] }], show(i, target) }, all measured from the stall's own middle, +z towards the player

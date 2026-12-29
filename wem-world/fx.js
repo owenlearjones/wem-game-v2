@@ -52,7 +52,7 @@ const keyed = (k, z) => { if (z <= k[0][0]) return k[0][1]; for (let i = 1; i < 
 const span = (a, b, n) => Array.from({ length: n }, (_, i) => lerp(a, b, i / (n - 1)));
 
 // ---------- cars ----------
-const WHEEL = [{ x: .77, f: 1.25, b: -1.22, r: .31, R: .31, w: .21 }, { x: .8, f: 1.44, b: -1.36, r: .33, R: .33, w: .22 }, { x: .86, f: 1.72, b: -1.6, r: .35, R: .35, w: .23 }, { x: .8, f: 1.3, b: -.95, r: .5, R: .85, w: .42 }];
+const WHEEL = [{ x: .77, f: 1.25, b: -1.22, r: .31, R: .31, w: .21 }, { x: .8, f: 1.44, b: -1.36, r: .33, R: .33, w: .22 }, { x: .86, f: 1.72, b: -1.6, r: .35, R: .35, w: .23 }, { x: .8, f: 1.3, b: -.95, r: .5, R: .86, w: .46, wf: .7 }];
 function carModels(lo) { // lo: the simple version for cars in the distance
   const W1 = '#ffffff', GL = '#18222c', DK = '#202125', make = s => {
     const { L, w, top, roof, rz, hT, belt } = s, hw = z => w * (1 - .17 * Math.pow(Math.abs(z / L), 5)), bot = z => .22 + .13 * Math.pow(Math.abs(z / L), 8), ty = z => keyed(top, z), ry = z => keyed(roof, z), mr = Math.max(...roof.map(r => r[1])), za = roof[0][0], zb = roof[roof.length - 1][0];

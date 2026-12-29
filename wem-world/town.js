@@ -14,7 +14,7 @@ const FACTS = {
   '8': {lv:1,st:0,c:'#a04a34',H:3.2,pit:0.5,wt:0,hip:1,ch:0},
   '11': {lv:1,st:0,c:'#96503c',rc:'#7d8286',wt:6,H:4.2,pit:0.45,ch:0},
   '12': {lv:2,st:0,c:'#a85a41',sl:1,wt:0,H:6,pit:0.62,hip:1,ch:0},
-  '14': {lv:2,st:1,sl:1,hip:1,wt:1,bd:1,c:'#ebe3cc',H:6.6,rg:[[93.4,-472.2,115.8,-472.6,8,0.55,6.6,1,1]]},
+  '14': {nosign:1,fd:[.978,-.21],ch:0,lv:2,st:1,sl:1,hip:1,wt:1,bd:1,c:'#ebe3cc',H:6.6,rg:[[93.4,-472.2,115.8,-472.6,8,0.55,6.6,1,1]]},
   '86': {lv:1,st:0,c:'#a04a34',H:3.2,pit:0.42,wt:0,ch:0},
   '87': {lv:1,st:0,H:3.6,pit:0.3,wt:0,ch:0},
   '88': {lv:1,st:0,c:'#a04a34',H:3,pit:0.9,wt:0,ch:0},
@@ -544,7 +544,7 @@ function landmarks() {
   // Isherwoods Way flats: the white corner tower with a pointed slate roof
   if (EDGES[385]) { const x = 378.6, z = -69.4, a = Math.atan2(14, 21.8); M.at(x, z); M.box(x, z, a, 2.9, 2.9, 0, 9.3, col('#f0eee8'), 1, .4, enc(1, 0, 3)); spire(x, z, 4.6, 9.3, 12.2, SLATE[0], 4, a + Math.PI / 4, 6); }
   // names on the places the map leaves plain
-  const S9 = i => EDGES[i] && EDGES[i].e; label(14, 'HAWKSTONE ARMS', '#f2e6c8', '#5a2426', 4.9, 3.6, .55, .3); label(312, 'HAWKINS MOTORS', '#ffffff', '#1f3f8f', 3.7, 5, .55); label(499, 'ROBINSON & YOUNG', '#ffffff', '#1b1d22', 4.4, 6, .7); label(448, 'IAN CLIFFE LAWNMOWERS', '#1f5a34', '#f1f0ea', 3.1, 3.6, .45); label(271, 'HANMER AUTOS', '#ffffff', '#20242b', 3.3, 4.6, .55); label(6, 'WEM MEDICAL PRACTICE', '#ffffff', '#1f5f8a', 2.8, 3.8, .45);
+  const S9 = i => EDGES[i] && EDGES[i].e; hawkestone(); label(312, 'HAWKINS MOTORS', '#ffffff', '#1f3f8f', 3.7, 5, .55); label(499, 'ROBINSON & YOUNG', '#ffffff', '#1b1d22', 4.4, 6, .7); label(448, 'IAN CLIFFE LAWNMOWERS', '#1f5a34', '#f1f0ea', 3.1, 3.6, .45); label(271, 'HANMER AUTOS', '#ffffff', '#20242b', 3.3, 4.6, .55); label(6, 'WEM MEDICAL PRACTICE', '#ffffff', '#1f5f8a', 2.8, 3.8, .45);
   // the two business park gateways
   const arch = (x, z, w, h, text) => { const n = nearRoad(x, z, 60); if (!n) return; const s = n.s, L = hyp(s.bx - s.ax, s.bz - s.az), d = [(s.bx - s.ax) / L, (s.bz - s.az) / L], px = -d[1], pz = d[0], cx = lerp(s.ax, s.bx, n.t), cz = lerp(s.az, s.bz, n.t), a = Math.atan2(pz, px), C = col('#3f4a4c'); M.at(cx, cz); for (const g of [-1, 1]) M.box(cx + px * w * g, cz + pz * w * g, a, .1, .1, 0, h, C, 7, 0, 1); for (let i = 0; i < 10; i++) { const u = (i + .5) / 5 - 1, y = h + Math.cos(u * Math.PI / 2) * .55; M.box(cx + px * w * u, cz + pz * w * u, a, w / 10 + .02, .04, y - .12, y + .5, col('#d8d3b4'), 7, 0, 1); } const t = sign(text, '#2f4a3a', '#e4dfc2'); for (const g of [1, -1]) board(t, cx + d[0] * .08 * g, h + .72, cz + d[1] * .08 * g, d[0] * g, d[1] * g, w * 1.5, .5); };
   arch(72, -136, 3.6, 4.4, 'WEM BUSINESS PARK'); arch(928, 186, 4, 4.6, 'ASTON ROAD BUSINESS PARK');
@@ -569,5 +569,12 @@ function landmarks() {
   if (EDGES[1183]) { const b = EDGES[1183].b, x = b.bb[2] + 1.6, z = lerp(b.bb[1], b.bb[3], .5); M.at(x, z); for (let i = 0; i < 6; i++) M.box(x, z, .1, 1.15 - i * .1, 1.15 - i * .1, i * 4, i * 4 + 4, soft('#92503c'), 0, .4, enc(0)); M.box(x, z, .1, .85, .85, 23.6, 24.2, col('#7a4332'), 7, 0, 1); }
 }
 let trimG = null;
+function hawkestone() { // the Hawkestone Arms, 97 New Street, after the pub guide's photograph: three bays, a navy pillared doorway in the middle, navy lintels and band, gold lettering
+  if (!EDGES[14]) return; const { e, E } = EDGES[14], L = e.L, m = L / 2, N = col('#26345c'), D = col('#17130f'), side = E.find(q => q.nz < -.9 && q.p[0] > 104 && q.L > 8); M.at(113, -472); slab(e, 0, L, 3.12, 3.26, .1, N); slab(e, 0, L, 0, .22, .07, N); for (const s of [-1, 1]) { slab(e, m + s * .78 - .13, m + s * .78 + .13, 0, 2.5, .2, N); slab(e, m + s * .78 - .17, m + s * .78 + .17, 0, .3, .24, N); slab(e, m + s * .78 - .17, m + s * .78 + .17, 2.38, 2.5, .24, N); } slab(e, m - 1.05, m + 1.05, 2.5, 2.74, .26, N); slab(e, m - 1.18, m + 1.18, 2.74, 2.82, .42, N);
+  for (const t of [1, 3, 5]) { const x = L * t / 6; if (t !== 3) { slab(e, x - .72, x + .72, 2.42, 2.72, .07, N); slab(e, x - .68, x + .68, .74, .84, .12, N); } slab(e, x - .68, x + .68, 5.42, 5.7, .07, N); }
+  const g = sign('HAWKESTONE ARMS', '#e0b04a', '#17130f'), p = on(e, .8, .12, 2.96); slab(e, L * .8 - 1.75, L * .8 + 1.75, 2.76, 3.14, .1, D); board(g, p[0], p[1], p[2], e.nx, e.nz, 3.45, .42); { const h = on(e, .1, .62, 4.35), q = on(side, 1 - 3.57 / side.L, .09, 4.5), k = sign('HAWKESTONE', '#e0b04a', '#1d3328'), a = sign('ARMS', '#e0b04a', '#1d3328'); slab(e, L * .1 - .035, L * .1 + .035, 3.75, 4.95, 1.1, col('#1d3328'), -.14); slab(e, L * .1 - .025, L * .1 + .025, 5.02, 5.07, 1.2, col('#1b1b1c')); for (const s of [-1, 1]) { board(k, h[0] - e.nz * s * .045, h[1] + .15, h[2] + e.nx * s * .045, -e.nz * s, e.nx * s, .92, .27); board(a, h[0] - e.nz * s * .045, h[1] - .15, h[2] + e.nx * s * .045, -e.nz * s, e.nx * s, .56, .27); } slab(side, side.L - 4.52, side.L - 2.62, 4, 5, .07, col('#5a1f28')); board(sign('HAWKESTONE', '#e8d9a8', '#5a1f28'), q[0], 4.72, q[2], side.nx, side.nz, 1.8, .46); board(sign('ARMS', '#e8d9a8', '#5a1f28'), q[0], 4.27, q[2], side.nx, side.nz, 1.0, .46); }
+  const r = rng(97); for (const t of [.07, .4, .6, .93]) { const q = on(e, t, .42, 2.05), F = ['#c9327a', '#e8a8cc', '#7c2a8f', '#4d6e2e', '#3c5a26']; slab(e, L * t - .015, L * t + .015, 2.6, 2.63, .45, col('#1b1b1c')); for (let i = 0; i < 26; i++) { const a = r() * 6.28, d = r() * .22, y = q[1] - .18 + r() * .36; DT.at(q[0], q[2]); DT.box(q[0] + Math.cos(a) * d, q[2] + Math.sin(a) * d, a, .045, .045, y, y + .08, col(F[i % 5]), 7, 0, 1); } }
+  for (const [x, z] of [[112.9, -476], [107.6, -477.2], [111.6, -468.6]]) stack(x, z, .2, 6.2, 10.1, col('#96533f'), 1);
+}
 function trimMeshes() { trimG = DT.meshes(wallMat); for (const m of trimG.children) { m.castShadow = false; m.geometry.computeBoundingSphere(); } return trimG; }
 function stepTrim(x, z) { for (const m of trimG.children) { const c = m.geometry.boundingSphere; m.visible = hyp(c.center.x - x, c.center.z - z) < 150 + c.radius; } }

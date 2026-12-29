@@ -79,7 +79,7 @@ function setHouse() { // put the rooms behind the door you chose
 }
 function goIn(spot) {
   if (inn) leaveShop(true);
-  fade(() => { P.home = true; P.sit = P.vault = null; P.y = P.vy = P.vx = P.vz = 0; [P.x, P.z] = spot ? HOME.at(-2.2, 1.32) : HOME.at(.3, 1.75); P.h = yaw = spot ? HOME.turn(0, 1) : HOME.turn(-.62, -1); pitch = .1; camD = 1.6; homeM.visible = homeSh.visible = true; const k = HOME.at(-3.2, 2.75); Object.assign(KENNEL, { x: k[0], z: k[1], h: HOME.turn(1, -.7) }); if (dog.mode === 'going') dog.mode = 'home'; if (dog.mode !== 'gone') { [dog.x, dog.z] = HOME.at(-1.05, 2.5); dog.h = HOME.turn(1, 0); dog.go = null; dog.t = 3; dog.stuck = 0; } dogM.G.visible = dog.mode !== 'gone'; });
+  fade(() => { P.home = true; P.sit = P.vault = null; P.y = P.vy = P.vx = P.vz = 0; [P.x, P.z] = spot ? HOME.at(-2.2, 1.32) : HOME.at(.3, 1.75); homePrizes(); P.h = yaw = spot ? HOME.turn(0, 1) : HOME.turn(-.62, -1); pitch = .1; camD = 1.6; homeM.visible = homeSh.visible = true; const k = HOME.at(-3.2, 2.75); Object.assign(KENNEL, { x: k[0], z: k[1], h: HOME.turn(1, -.7) }); if (dog.mode === 'going') dog.mode = 'home'; if (dog.mode !== 'gone') { [dog.x, dog.z] = HOME.at(-1.05, 2.5); dog.h = HOME.turn(1, 0); dog.go = null; dog.t = 3; dog.stuck = 0; } dogM.G.visible = dog.mode !== 'gone'; });
   if (!spot) thud(.25, 260); if (!save.seen) { save.seen = 1; toast('Home', 'Bed, kitchen, wardrobe, sofa. Walk up to things to use them.', 5); } store();
 }
 function goOut(quiet) {
@@ -93,7 +93,7 @@ function kitchenMenu() {
 }
 function homePrompt() { // [words, action] for whatever you are standing by
   if (inn) return innPrompt();
-  const [u, v] = HOME.of(P.x, P.z), S = [[0, 3.3, 1, 'Go outside', () => goOut()], [.9, 3.35, .62, save.veh && cars[0] !== P.car ? 'Have your vehicle brought round' : '', carRound], [-1.5, -2.15, .95, 'Sleep until morning', sleepNow], [-2.2, -1.15, .7, 'Sleep until morning', sleepNow], [-2.2, 1.25, .75, 'Sit on the sofa', () => { const q = HOME.at(-2.2, .62); P.sit = { x: q[0], z: q[1], a: HOME.turn(0, 1) }; }], [2.85, 1.3, 1.1, 'Use the kitchen', kitchenMenu], [1.87, -2.7, .85, 'Open the wardrobe', () => openLook('Save', () => 0)], [1.57, -1, .85, 'Do the place up', upMenu]];
+  const [u, v] = HOME.of(P.x, P.z), S = [[0, 3.3, 1, 'Go outside', () => goOut()], [.9, 3.35, .62, save.veh && cars[0] !== P.car ? 'Have your vehicle brought round' : '', carRound], [-1.5, -2.15, .95, 'Sleep until morning', sleepNow], [-2.2, -1.15, .7, 'Sleep until morning', sleepNow], [-2.2, 1.25, .75, 'Sit on the sofa', () => { const q = HOME.at(-2.2, .62); P.sit = { x: q[0], z: q[1], a: HOME.turn(0, 1) }; }], [2.85, 1.3, 1.1, 'Use the kitchen', kitchenMenu], [1.87, -2.7, .85, 'Open the wardrobe', () => openLook('Save', () => 0)], [1.57, -1, .85, 'Do the place up', upMenu], [1.8, .8, .8, 'Look at your prizes', openPrizes]];
   if (nearDog() && Math.abs(ang(Math.atan2(dog.x - P.x, dog.z - P.z) - P.h)) < .8) return [petName(), dogMenu]; let b = null, bd = 1; for (const s of S) { const d = hyp(u - s[0], v - s[1]) / s[2]; if (s[3] && d < bd) { bd = d; b = s; } } return b && [b[3], b[4]];
 }
 function homeLight() { // lamps on, sun out
