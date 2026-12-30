@@ -69,3 +69,25 @@ function buildBridge() {
   const mat = groundMat.clone(); mat.stencilWrite = false; mat.depthWrite = true; mat.onBeforeCompile = groundMat.onBeforeCompile; mat.customProgramCacheKey = groundMat.customProgramCacheKey;
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(cl, 3)); g.setAttribute('aG', new T.Float32BufferAttribute(ag, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nr, 3)); const m = new T.Mesh(freed(g), mat); m.receiveShadow = m.castShadow = true; scene.add(m);
 }
+
+// ---------- the two road bridges by the mill, only in the ?hills version, where the river really does lie lower than the road ----------
+// North: one stone arch with a keystone, as Historic England lists it, and dark stone walls with a rounded top. South: low brick walls with a rounded brick top, from photographs; its arch is a guess.
+const MILLBR = HILLS && !OFF ? [{ at: [-110.13, 294.94], u: { 1: [-8.6, 6], '-1': [-4.4, 6] }, mid: { 1: -2, '-1': .2 }, blind: 1, w: 5, spring: -1.75, r: 1.1, C: '#8d8474', D: '#7a7164', s: ST, cop: '#6f685c' }, { at: [-140, 369], u: { 1: [-4, 18], '-1': [-4, 18] }, mid: { 1: 7, '-1': 6 }, w: 11, spring: -2, r: 1.35, C: '#93503d', D: '#84473a', s: BR, cop: '#6a3a2e' }] : [];
+for (const b of MILLBR) SITES.push({ x: b.at[0], z: b.at[1], far: 700, make: () => millBridge(b) });
+function millBridge(b) {
+  const nr = nearRoad(...b.at, 10, r => r.c < 4), s = nr.s, l = hyp(s.bx - s.ax, s.bz - s.az), d = [(s.bx - s.ax) / l, (s.bz - s.az) / l], c = [lerp(s.ax, s.bx, nr.t), lerp(s.az, s.bz, nr.t)], at = (u, o) => [c[0] + d[0] * u - d[1] * o, c[1] + d[1] * u + d[0] * o], keep = LV, an = Math.atan2(d[1], d[0]), DEEP = -3.5, T0 = .4;
+  const q = offsetLine([at(0, 0), at(1, 0)], 1)[0], pvS = Math.sign((q[0] - c[0]) * -d[1] + (q[1] - c[1]) * d[0]), ps = s.r.ps, edge = g => s.hw + (s.r.pv && (!ps || ps * pvS === g) ? 1.82 : .2); LV = gndH(...at(b.mid[1], 0));
+  for (const g of [-1, 1]) {
+    const e = edge(g), [u0, u1] = b.u[g], L = u1 - u0, A = at(u0, g * (e + T0)), B = at(u1, g * (e + T0)), f = new Fac(...(g > 0 ? [A, B] : [B, A]), 1, {}); FRONTL.pop(); const m = g > 0 ? b.mid[g] - u0 : u1 - b.mid[g], h = b.w / 2;
+    if (b.blind === g) f.poly([[0, DEEP], [L, DEEP], [L, .1], [0, .1]], 0, b.C, b.s); else { f.poly([[0, DEEP], [m - h, DEEP], ...f.arc(m, b.spring, b.w, b.r, 18).reverse(), [m + h, DEEP], [L, DEEP], [L, .1], [0, .1]], 0, b.C, b.s); f.ring(m, b.spring, b.w, b.r, .34, .07, b.s === ST ? '#9c937f' : '#7f4334', b.s, b.s === ST); } f.box(0, L, -.08, .1, 0, .1, b.s === ST ? '#9c937f' : b.cop, b.s);
+    const M0 = at((u0 + u1) / 2, g * (e + T0 / 2)); rbox(...M0, an, L / 2, T0 / 2, -.15, .92, b.C, b.s); const a1 = at(u0, g * (e + T0 / 2)), a2 = at(u1, g * (e + T0 / 2)); rcyl([a1[0], .92, a1[1]], [a2[0], .92, a2[1]], .23, .23, b.cop, 12, RB);
+    for (const p of [a1, a2]) { rbox(...p, an, .3, .3, -.3, 1.12, b.D, b.s); rbox(...p, an, .36, .36, 1.12, 1.24, b.cop, b.s); }
+    addSeg(solidG, a1, a2, { h: 9, t: 'k', w: .22 }); const far = s.hw + 6.2; for (let u = u0; u < u1; u += 1) if (dropH(...at(u + .5, g * (s.hw + 3))) < -.35) addSeg(solidG, at(u, g * far), at(u + 1, g * far), { h: 9, t: 'k', w: .1 }); // nobody can wade in under the raised edge
+    const lv = LV; LV = null; for (let u = u0; u < u1; u += 1) for (let k = 0; k < 4; k++) { const w = Math.min(u + 1, u1), p = g * (e + T0) * k / 4, q = g * (e + T0) * (k + 1) / 4, D = [[u, p], [w, p], [w, q], [u, q]]; face3(RB, D.map(([x, o]) => { const t = at(x, o); return [t[0], -.17, t[1]]; }), [0, 1, 0], D, '#8b8883'); } LV = lv; // the deck, just under the road and pavement
+    for (const u of [u0, u1]) addSeg(solidG, at(u, g * e), at(u, g * far), { h: 9, t: 'k', w: .1 });
+  }
+  const o0 = -(edge(-1) + T0), o1 = edge(1) + T0, V = [[b.w / 2, DEEP]], mid = o => lerp(b.mid[-1], b.mid[1], (o - o0) / (o1 - o0)); for (let i = 0; i <= 18; i++) { const a = i / 18 * Math.PI; V.push([Math.cos(a) * b.w / 2, b.spring + Math.sin(a) * b.r]); } V.push([-b.w / 2, DEEP]); // the inside of the arch, running at a slant from one side to the other
+  for (let i = 1; i < V.length; i++) { const [u, y] = V[i - 1], [w, z] = V[i], ln = hyp(w - u, z - y); let nu = z - y, ny = -(w - u); const cu = -(u + w) / 2, cy = b.spring - .5 - (y + z) / 2; if (nu * cu + ny * cy < 0) { nu = -nu; ny = -ny; } const p = (u, y, o) => { const q = at(u + mid(o), o); return [q[0], y, q[1]]; }; for (let k = 0; k < 4; k++) { const x0 = lerp(o0, o1, k / 4), x1 = lerp(o0, o1, (k + 1) / 4); face3(RB, [p(u, y, x0), p(w, z, x0), p(w, z, x1), p(u, y, x1)], [d[0] * nu / ln, ny / ln, d[1] * nu / ln], [[x0, i * .4], [x0, i * .4 + ln], [x1, i * .4 + ln], [x1, i * .4]], b.D, b.s, 99, k === 1 || k === 2 ? .45 : .7); } }
+  if (b.blind) { const o = edge(1) - .02, m = mid(o), P = [[m - b.w / 2, DEEP], [m + b.w / 2, DEEP], [m + b.w / 2, .05], [m - b.w / 2, .05]]; face3(RB, P.map(([u, y]) => { const q = at(u, o); return [q[0], y, q[1]]; }), [d[1], 0, -d[0]], P, b.D, b.s, 99, .4); } // the far end is walled off, where the channel goes underground
+  LV = keep;
+}

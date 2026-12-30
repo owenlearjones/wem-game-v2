@@ -87,7 +87,7 @@ function realBarriers(old) {
   for (let i = 0; i < LINES.length; i += 6) {
     const a = [LINES[i] / 10, LINES[i + 1] / 10], b = [LINES[i + 2] / 10, LINES[i + 3] / 10], h = LINES[i + 4] / 10, k = LINES[i + 5] & 3, field = LINES[i + 5] > 3, L = hyp(b[0] - a[0], b[1] - a[1]); if (Math.max(a[0], b[0]) < BX0 - 40 || Math.min(a[0], b[0]) > BX1 + 40 || Math.max(a[1], b[1]) < BZ0 - 40 || Math.min(a[1], b[1]) > BZ1 + 40) continue;
     const m = Math.max(1, Math.ceil(L / .8)); let from = null; const flush = t => { if (from !== null && (t - from) * L > 1) for (const [p, q] of clearPath([lerp(a[0], b[0], from), lerp(a[1], b[1], from)], [lerp(a[0], b[0], t), lerp(a[1], b[1], t)], k ? .14 : .5)) { put1(k, p, q, h, field); n++; } from = null; };
-    for (let j = 0; j < m; j++) { const t = (j + .5) / m, x = lerp(a[0], b[0], t), z = lerp(a[1], b[1], t); if (inside(x, z, -1) || keep(x, z) || (!field && gate(x, z)) || buildingAt(x, z) || onRoad(x, z, k ? .5 : .4) || wetAt(x, z, k ? 0 : .5) || inPark(x, z, .5)) flush(j / m); else if (from === null) from = j / m; } flush(1);
+    for (let j = 0; j < m; j++) { const t = (j + .5) / m, x = lerp(a[0], b[0], t), z = lerp(a[1], b[1], t); if (inside(x, z, -1) || keep(x, z) || (!field && gate(x, z)) || buildingAt(x, z) || onRoad(x, z, k ? .5 : .4) || wetAt(x, z, k ? 0 : .5) || dropH(x, z) < -.1 || inPark(x, z, .5)) flush(j / m); else if (from === null) from = j / m; } flush(1);
   }
   function gaps(a, b) { // leave the way open wherever a path or a doorway comes through
     const L = hyp(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.ceil(L / .4)), pt = k => [lerp(a[0], b[0], k / m), lerp(a[1], b[1], k / m)], o = []; let from = null;
