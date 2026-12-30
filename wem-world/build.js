@@ -56,6 +56,11 @@ function nearRoad(x, z, r, ok) { let best = null, bd = r; roadG.near(x, z, r, s 
 const onRoad = (x, z, m = 0) => { let y = false; roadG.near(x, z, 6, s => { if (!y && segDist(x, z, s) < s.hw + m) y = true; }); return y; };
 function buildingAt(x, z) { let h = null; buildG.near(x, z, .1, b => { if (!h && x > b.bb[0] && x < b.bb[2] && z > b.bb[1] && z < b.bb[3] && inPoly(b.r, x, z)) h = b; }); return h; }
 const inWater = (x, z) => { let y = false; waterG.near(x, z, 6, s => { if (!y && segDist(x, z, s) < s.hw) y = true; }); return y && !onRoad(x, z, .5); };
+const POOLS = areas.filter(a => a.k === 'water').map(a => { const X = a.r.map(p => p[0]), Z = a.r.map(p => p[1]); return { r: a.r, b: [Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)] }; });
+function wetAt(x, z, m = 0) { // river, stream or pond here, or within m metres. Nothing is planted where this is true
+  let y = false; waterG.near(x, z, m + 6, s => { if (!y && segDist(x, z, s) < s.hw + m) y = true; }); if (y) return true;
+  for (const { r, b } of POOLS) { if (x < b[0] - m || z < b[1] - m || x > b[2] + m || z > b[3] + m) continue; if (inPoly(r, x, z)) return true; for (let i = 0; m && i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; if (segDist(x, z, { ax: p[0], az: p[1], bx: q[0], bz: q[1] }) < m) return true; } } return false;
+}
 
 // ---------- road graph ----------
 const nodes = [], nodeAt = new Map();
@@ -157,8 +162,8 @@ function paved(r) { if (r.c > 3) return false; if (r.pv === undefined) { const w
 function buildGround() {
   const O = 7000; gTri([-O, -O], [O, -O], [O, O], col('#5c7a33'), 4); gTri([-O, -O], [O, O], [-O, O], col('#5c7a33'), 4);
   gPoly([[BX0 - 60, BZ0 - 60], [BX1 + 60, BZ0 - 60], [BX1 + 60, BZ1 + 60], [BX0 - 60, BZ1 + 60]], col('#618a39'), 2);
-  for (const a of [...areas].sort((a, b) => AREA[a.k][0] - AREA[b.k][0])) { const [, c, k] = AREA[a.k], C = col(c); if (k === 2 && a.k !== 'pitch') C.offsetHSL((R() - .5) * .05, (R() - .5) * .12, (R() - .5) * .05); try { gPoly(a.r, C, k); } catch (e) { /* skip a malformed outline */ } }
-  for (const [w, p] of W.w) { const q = dec(p); ribbon(q, w / 20 + .8, col('#4b5a2c'), 1, 1); ribbon(q, w / 20, col('#3f6472'), 3, 1); }
+  let banks = 0; for (const a of [...areas].sort((a, b) => AREA[a.k][0] - AREA[b.k][0] || (a.k === 'water') - (b.k === 'water'))) { if (a.k === 'water' && !banks++) for (const [w, p] of W.w) ribbon(dec(p), w / 20 + .8, col('#4b5a2c'), 1, 1); const [, c, k] = AREA[a.k], C = col(c); if (k === 2 && a.k !== 'pitch') C.offsetHSL((R() - .5) * .05, (R() - .5) * .12, (R() - .5) * .05); try { gPoly(a.r, C, k); } catch (e) { /* skip a malformed outline */ } }
+  for (const [w, p] of W.w) ribbon(dec(p), w / 20, col('#3f6472'), 3, 1);
   const pave = col('#aaa59d'), kerb = col('#c9c5bc'), tar = [col('#4a4a4e'), col('#4d4d51'), col('#545458'), col(MAP2 ? '#525257' : '#6a625c'), col('#66666a'), col('#8a7758'), col('#a19a8b'), col('#ab9c8b')];
   for (const q of rails) for (const r of railRuns(q)) ribbon(r, 2.3, col('#80786e'), 5);
   for (const r of roads) if (r.c === 6 || r.c === 7 || r.c === 5) { const f = MAP2 && ROADX.sf[r.i]; if (f === 1 && r.c === 6) ribbon(r.p, HW[6], col('#8f8c86'), 0, 1, .07); ribbon(r.p, HW[r.c] * (f === 2 && r.c === 6 ? .7 : 1), f === 1 && r.c !== 7 ? col('#55555a') : f === 2 ? col('#77693f') : tar[r.c], f === 2 ? 1 : r.c === 7 ? 6 : 0, 1); }
@@ -322,10 +327,10 @@ function farTrees() { const L = leafC('#35521f', '#7ea044', 2, 8.5), D = leafC('
   merge([[new T.ConeGeometry(2, 7.4, 6), D, [0, 4.7, 0]]]), merge([[blob(.9, 0, 6), leafC('#33521f', '#6c9140', 0, 1.6), [0, .6, 0]]])]; }
 const treeChunks = [];
 function buildTrees(scene) {
-  const spots = [], tk = new Grid(8), put = (x, z, k, s) => { if (x < BX0 - 50 || x > BX1 + 50 || z < BZ0 - 50 || z > BZ1 + 50 || onRoad(x, z, k === 3 ? .8 : 1.4) || buildingAt(x, z) || nearRail(x, z) < 5) return; if (k < 3) { let bad = false; tk.near(x, z, 3, t => { if (hyp(t.x - x, t.z - z) < 3) bad = true; }); buildG.near(x, z, 2.5, b => { if (inPoly(b.r, x + 2, z) || inPoly(b.r, x - 2, z) || inPoly(b.r, x, z + 2) || inPoly(b.r, x, z - 2)) bad = true; }); if (bad) return; tk.add(x, z, x, z, { x, z }); addSeg(solidG, [x, z], [x + .01, z], { h: 4, t: 't', w: .3 * s }); } spots.push([x, z, k, s]); };
+  const spots = [], tk = new Grid(8), put = (x, z, k, s) => { if (x < BX0 - 50 || x > BX1 + 50 || z < BZ0 - 50 || z > BZ1 + 50 || onRoad(x, z, k === 3 ? .8 : 1.4) || buildingAt(x, z) || nearRail(x, z) < 5 || wetAt(x, z, k === 3 ? 1 : .7) || inPark(x, z, 1)) return; if (k < 3) { let bad = false; tk.near(x, z, 3, t => { if (hyp(t.x - x, t.z - z) < 3) bad = true; }); buildG.near(x, z, 2.5, b => { if (inPoly(b.r, x + 2, z) || inPoly(b.r, x - 2, z) || inPoly(b.r, x, z + 2) || inPoly(b.r, x, z - 2)) bad = true; }); if (bad) return; tk.add(x, z, x, z, { x, z }); addSeg(solidG, [x, z], [x + .01, z], { h: 4, t: 't', w: .3 * s }); } spots.push([x, z, k, s]); };
   const real = !OFF; if (real) for (let i = 0; i < TREES.length; i += 4) { // where the survey found them, as tall and wide as it measured
     let x = TREES[i] / 10, z = TREES[i + 1] / 10; const h = TREES[i + 2] / 5, r = TREES[i + 3] / 10, q = (TREES[i] * 7 + TREES[i + 1] * 13 & 1023) / 1023, k = h < 4.5 ? 3 : h / r > 4.4 ? q < .3 ? 2 : 1 : 0; if (x < BX0 - 50 || x > BX1 + 50 || z < BZ0 - 50 || z > BZ1 + 50) continue;
-    const free = (x, z) => !onRoad(x, z, k === 3 ? 1.9 + Math.min(r, 1.2) * .5 : 2.2) && !buildingAt(x, z) && nearRail(x, z) > 4; if (!free(x, z)) { let ok = false; for (let j = 1; j < 25 && !ok; j++) { const a = j * 2.4, d = r * .9 * Math.sqrt(j / 24), u = x + Math.cos(a) * d, v = z + Math.sin(a) * d; if (free(u, v)) { x = u; z = v; ok = true; } } if (!ok) continue; }
+    const free = (x, z) => !onRoad(x, z, k === 3 ? 1.9 + Math.min(r, 1.2) * .5 : 2.2) && !buildingAt(x, z) && nearRail(x, z) > 4 && !wetAt(x, z, k === 3 ? Math.min(r, 1.2) : .7) && !inPark(x, z, 1); if (!free(x, z)) { let ok = false; const wet = wetAt(x, z, 1.2), J = wet ? 80 : 25; for (let j = 1; j < J && !ok; j++) { const a = j * 2.4, d = (wet ? Math.max(r * .9, 7) : r * .9) * Math.sqrt(j / (J - 1)), u = x + Math.cos(a) * d, v = z + Math.sin(a) * d; if (free(u, v)) { x = u; z = v; ok = true; } } if (!ok) continue; }
     const sy = h / [8.8, 8, 8.4, 1.5][k], sx = clamp(r / [2.8, 1.4, 2.1, 1.05][k], sy * .55, sy * 1.7); if (k < 3) addSeg(solidG, [x, z], [x + .01, z], { h: 4, t: 't', w: Math.min(.5, .3 * sx) }); spots.push([x, z, k, sx, sy]); }
   else for (let i = 0; i < W.t.length; i += 2) put(W.t[i] / 10, W.t[i + 1] / 10, R() < .7 ? 0 : 1, .8 + R() * .5);
   if (!real) for (const [x, z] of hedgeTrees) put(x + R() - .5, z + R() - .5, R() < .8 ? 0 : 1, .8 + R() * .7);
