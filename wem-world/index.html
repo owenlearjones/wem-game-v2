@@ -5,8 +5,9 @@
 <title>WemWorld</title>
 <meta name="claude:search" content="Wem World, a free-roaming 3D browser game set in the market town of Wem, Shropshire, built from real street map data. Explore on foot or by car, go inside the shops, pubs and takeaways, ride the fairground rides and play the stalls at the carnival on the recreation ground, slide down the flumes at an invented waterpark, and use the swings and slides in the parks.">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap">
+<link rel="preload" href="lib/overpass.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(lib/overpass.woff2) format("woff2")}
 :root{color-scheme:light;--plum:#4b1340;--pea:#ff5c9e;--plate:#fbfaf6;--ink:#1c1319}
 *{box-sizing:border-box;min-width:0;touch-action:pan-x pan-y}
 html,body{height:100%;margin:0;overflow:hidden;background:#a9c6da;color:var(--ink);font:500 16px/1.45 Overpass,"Gill Sans","Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none}
@@ -163,7 +164,7 @@ body:has(#pause:not([hidden])) .hud:not(#fade),body:has(#pause:not([hidden])) #o
   <h3>The carnival</h3><p>It is on the recreation ground, marked C on the map. Walk up to a ride or stall to have a go.</p>
   <h3>A home and a pet</h3><p>Walk up to the front door of almost any house and press <kbd data-k="KeyE"></kbd> or Use to move in. You can move again whenever you like. To choose a pet, open the menu while you play. Yours follows you round, comes into shops and sniffs out sweet peas.</p></div>
  <div id="credit" hidden><h3>The map</h3><p>Streets and buildings © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p><p>Building heights, roof shapes, sheds, hedges, walls and trees: contains public sector information licensed under the Open Government Licence v3.0, © Environment Agency (LiDAR).</p><p>Distant hills: Terrain Tiles (Mapzen), including Environment Agency LiDAR and NASA/USGS SRTM.</p>
-  <h3>Materials and people</h3><p>Surface scans: Poly Haven (CC0). Some passers-by: Microsoft Rocketbox (MIT).</p><p>Drawn with three.js (MIT).</p>
+  <h3>Materials and people</h3><p>Surface scans: Poly Haven (CC0). Some passers-by: Microsoft Rocketbox (MIT).</p><p>Drawn with three.js (MIT). Lettering: Overpass (SIL Open Font License).</p>
   <h3>The real town</h3><p>Business names are used only to set the scene. This is a fan-made game and none of them has endorsed it.</p>
   <h3>What is real and what is made up</h3><p>The town centre, landmarks and many of the estates are based on listed building records and photographs, with some details estimated. Colours, doors and windows elsewhere are estimated, and people and cars are imagined.</p><p>The colours and furniture inside the White Lion, Castle, Fox Inn, Tilley Raven and Warbling Tit follow photographs, as do some details in a few shops and cafes. Room layouts, the other insides, all games, menus, prices and conversations, the carnival's layout, the waterpark and the equipment in the play areas are imagined. Wem's real swimming pool does not have a waterpark.</p></div></div></div></section>
 <section class="sheet scr" id="ask" role="alertdialog" aria-modal="true" aria-labelledby="aHead" aria-describedby="aText" hidden><div><h2 id="aHead"></h2><p id="aText"></p><div class="pair"><button class="shut" id="aNo" data-first>Cancel</button><button class="go" id="aYes"></button></div></div></section>
@@ -200,7 +201,7 @@ body:has(#pause:not([hidden])) .hud:not(#fade),body:has(#pause:not([hidden])) #o
   <p id="key"><i style="background:#e0571c"></i>Wem Carnival<br><i style="background:#0f6b7a"></i>Odd jobs<br><i style="background:#ff5c9e"></i>Sweet peas<br><i style="background:#e0357e"></i>Your vehicle<br><i style="background:#b07a08"></i>Your house<br><i style="background:#1f5fa8"></i>Cash and bank</p>
   <div id="pick" hidden></div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="lib/three.min.js"></script>
 <script src="world.js?v=1"></script>
 <script src="survey.js?v=2"></script>
 <script src="hills.js?v=3"></script>
