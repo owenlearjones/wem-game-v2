@@ -1,8 +1,8 @@
 'use strict';
-// Real hills (trial). Only on when ?hills is in the address; without it nothing here changes the game.
+// Real hills. On by default; ?flat in the address turns them off, and then nothing here changes the game.
 // The game itself still runs on a flat map. Every point is raised to the surveyed ground height at the last moment, as it is drawn.
 // Heights: Environment Agency bare-ground LiDAR, 2 m grid, metres above or below the ground at the map's centre. Buildings are kept level, each on its own plinth.
-const HILLS = /[?&]hills\b/.test(location.search), HM = { x: -1380, z: -1270, s: 2, w: 1414, h: 1282, far: 900, a: null, tex: null, base: 0 };
+const HILLS = !/[?&]flat\b/.test(location.search), HM = { x: -1380, z: -1270, s: 2, w: 1414, h: 1282, far: 900, a: null, tex: null, base: 0 };
 let LV = null; // what the shapes now being built stand on: null = the ground, a number = a level floor, 'near' = the closest building, if there is one
 function gndH(x, z) { // ground height, matching the graphics chip's own sum in HGL
   const A = HM.a; if (!A) return 0; const u = (x - HM.x) / HM.s, v = (z - HM.z) / HM.s, a = Math.min(HM.w - 1, Math.max(0, u)), b = Math.min(HM.h - 1, Math.max(0, v)), i = Math.min(HM.w - 2, a | 0), j = Math.min(HM.h - 2, b | 0), s = a - i, t = b - j, k = j * HM.w + i;
@@ -58,9 +58,12 @@ function railRuns(r) { // the track, minus the lengths that are carried on a bri
   if (!HM.decks || !HM.decks.length) return [r]; const out = []; let c = []; for (let i = 1; i < r.length; i++) { const a = r[i - 1], b = r[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 1.5)); let near = false; for (const d of HM.decks) if (segDist(d.x, d.z, { ax: a[0], az: a[1], bx: b[0], bz: b[1] }) < 40) near = true; if (!near) { if (!c.length) c.push(a); c.push(b); continue; }
     for (let k = 0; k <= n; k++) { const p = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]; if (onDeck(p[0], p[1], 3)) { if (c.length > 1) out.push(c); c = []; } else c.push(p); } } if (c.length > 1) out.push(c); return out;
 }
+const deckEnds = d => { const X = d.b[0] - d.a[0], Z = d.b[1] - d.a[1], L = Math.hypot(X, Z), u = [X / L, Z / L], n = [Z / L, -X / L], o = HM.decks.find(e => e !== d && Math.hypot(e.x - d.x, e.z - d.z) < 12), g = o && (o.x - d.x) * n[0] + (o.z - d.z) * n[1] > 0 ? -1 : 1; return [-.9, L + .9].map(t => ({ p: [d.a[0] + u[0] * t + n[0] * g * 1.95, d.a[1] + u[1] * t + n[1] * g * 1.95], n })); }; // where a sign stands at each end of a railway bridge
 function railBridges() { // steel decks, with track on top and a parapet on the outer side
   const keep = LV; for (const d of HM.decks || []) { const X = d.b[0] - d.a[0], Z = d.b[1] - d.a[1], L = Math.hypot(X, Z), n = [Z / L, -X / L], an = Math.atan2(Z, X), x = (d.a[0] + d.b[0]) / 2, z = (d.a[1] + d.b[1]) / 2, o = HM.decks.find(e => e !== d && Math.hypot(e.x - d.x, e.z - d.z) < 12), g = o && (o.x - d.x) * n[0] + (o.z - d.z) * n[1] > 0 ? -1 : 1, B = (s, hw, y0, y1, C) => { M.at(x, z); M.box(x + n[0] * s, z + n[1] * s, an, L / 2, hw, y0, y1, C, 7, 0, 1); };
-    LV = (d.ha + d.hb) / 2; B(0, 2.4, -1, -.02, col('#4c5a50'), 0); B(0, 2.15, -.02, .02, col('#80786e')); for (const s of [-.72, .72]) B(s, .05, .02, .12, col('#b9b3ac')); B(g * 2.35, .09, -1.15, 1.15, col('#41504a')); } LV = keep;
+    LV = (d.ha + d.hb) / 2; B(0, 2.4, -1, -.02, col('#4c5a50'), 0); B(0, 2.15, -.02, .02, col('#80786e')); for (const s of [-.72, .72]) B(s, .05, .02, .12, col('#b9b3ac')); B(g * 2.35, .09, -1.15, 1.15, col('#41504a'));
+    // People walk on the ground, not the deck, so each end is closed off from the edge of the bridge to where there is headroom underneath
+    const at = (t, s) => [d.a[0] + X / L * t + n[0] * s, d.a[1] + Z / L * t + n[1] * s]; for (const [t0, k] of [[-.6, 1], [L + .6, -1]]) { let t = t0; while (Math.abs(t - t0) < L / 2 && Math.min(...[-2.4, 0, 2.4].map(s => LV - gndH(...at(t, s)))) < 3.2) t += k * .5; const q = [at(t0, -2.5), at(t0, 2.5), at(t, 2.5), at(t, -2.5)]; for (let i = 0; i < 4; i++) addSeg(solidG, q[i], q[(i + 1) % 4], { h: 9, t: 'k', w: .1 }); } } LV = keep;
 }
 function levelOf(b) { // a building's floor sits level with the ground on its road side, unless that would bury the back too deeply
   if (b.lvl === undefined) { const n = nearRoad(b.x, b.z, 60, r => r.c < 8), r = b.r; let lo = 1e9, hi = -1e9, bd = 1e9, f = 0; const x = n ? lerp(n.s.ax, n.s.bx, n.t) : b.x, z = n ? lerp(n.s.az, n.s.bz, n.t) : b.z; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length], mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2, a = gndH(p[0], p[1]), m = gndH(mx, mz), d = segDist(x, z, { ax: p[0], az: p[1], bx: q[0], bz: q[1] }) - Math.min(4, hyp(q[0] - p[0], q[1] - p[1]) * .2); lo = Math.min(lo, a, m); hi = Math.max(hi, a, m); if (d < bd) { bd = d; f = Math.max(m, (a + gndH(q[0], q[1])) / 2); } } if (!n) f = (lo + hi) / 2; b.lvl = Math.max(f, hi - .8) + .02; b.deep = b.lvl - lo; }

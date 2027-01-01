@@ -1,7 +1,7 @@
 'use strict';
 // The railway bridge by Shrewsbury Road, over Mill Street: the line climbs a grassy bank, crosses the road on a steel deck, and comes down again.
 // Look taken from photographs of the 2021 bridge: dark green steel, striped beam, 4.4 m sign, concrete tops on the old stone walls.
-// The game's ground is flat, so the bank is built on top of it. The ?hills trial has its own version of this in hills.js.
+// The game's ground is flat, so the bank is built on top of it. That is for the flat version (?flat); the hills version has its own bridge in hills.js.
 const BRG = HILLS || OFF ? null : (() => {
   const C = [-157.9, 677.4], LEN = 240, TOP = 5.9, UA = 5.9, SH = 4.7, q = rails[0], S = [0]; let at = 0, bd = 1e9;
   for (let i = 1; i < q.length; i++) { const L = hyp(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]), s = { ax: q[i - 1][0], az: q[i - 1][1], bx: q[i][0], bz: q[i][1] }, d = segDist(...C, s); if (d < bd) { bd = d; at = S[i - 1] + s.at * L; } S.push(S[i - 1] + L); }
@@ -70,7 +70,11 @@ function buildBridge() {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(cl, 3)); g.setAttribute('aG', new T.Float32BufferAttribute(ag, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nr, 3)); const m = new T.Mesh(freed(g), mat); m.receiveShadow = m.castShadow = true; scene.add(m);
 }
 
-// ---------- the two road bridges by the mill, only in the ?hills version, where the river really does lie lower than the road ----------
+// In the hills version the railway bridge is made in hills.js; these are the signs where its ends are closed off
+function dangerSign(p, n) { const l = [p[0] + n[0] * .45, p[1] + n[1] * .45], r = [p[0] - n[0] * .45, p[1] - n[1] * .45], keep = LV; LV = gndH(...p); rbox(p[0], p[1], Math.atan2(n[1], n[0]), .035, .035, 0, 1.75, '#7d8285', NO); for (const [a, b] of [[l, r], [r, l]]) { const F = new Fac(a, b, 2, {}); FRONTL.pop(); F.box(0, F.L, 1.1, 1.75, .02, .05, '#f1f0ea', NO); F.text('DANGER', F.L / 2, 1.58, .13, .056, '#b3201f', HEAVY, .8); F.text('Do not walk on', F.L / 2, 1.4, .08, .056, '#1c1d1f', SANS, .8); F.text('the railway', F.L / 2, 1.26, .08, .056, '#1c1d1f', SANS, .8); } LV = keep; }
+if (HILLS && !OFF) SITES.push({ x: -157.9, z: 677.4, far: 400, make: () => { for (const d of HM.decks) for (const e of deckEnds(d)) dangerSign(e.p, e.n); } });
+
+// ---------- the two road bridges by the mill, only in the hills version, where the river really does lie lower than the road ----------
 // North: one stone arch with a keystone, as Historic England lists it, and dark stone walls with a rounded top. South: low brick walls with a rounded brick top, from photographs; its arch is a guess.
 const MILLBR = HILLS && !OFF ? [{ at: [-110.13, 294.94], u: { 1: [-8.6, 6], '-1': [-4.4, 6] }, mid: { 1: -2, '-1': .2 }, blind: 1, w: 5, spring: -1.75, r: 1.1, C: '#8d8474', D: '#7a7164', s: ST, cop: '#6f685c' }, { at: [-140, 369], u: { 1: [-4, 18], '-1': [-4, 18] }, mid: { 1: 7, '-1': 6 }, w: 11, spring: -2, r: 1.35, C: '#93503d', D: '#84473a', s: BR, cop: '#6a3a2e' }] : [];
 for (const b of MILLBR) SITES.push({ x: b.at[0], z: b.at[1], far: 700, make: () => millBridge(b) });

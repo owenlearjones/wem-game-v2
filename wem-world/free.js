@@ -9,7 +9,6 @@ function chipShop() { // the corner of a building that is already there
   const n = [-CHIPPY.dz, CHIPPY.dx], e = [-n[1], n[0]], at = (u, v) => [CHIPPY.x + e[0] * u + n[0] * v, CHIPPY.z + e[1] * u + n[1] * v];
   CHIPPY.n = n; CHIPPY.e = e; CHIPPY.at = at; W.p.push(["Jay's Place", CHIPPY.x + n[0] * 3, CHIPPY.z + n[1] * 3, 347, '347.1']); W.p.push(['Hawkestone Arms', 114.6, -472.3, 14]); W.p.push(['Shropshire Truck & Trailer Parts', 980, 184, 482]);
 }
-function chipBenches() { for (const u of [1.85]) { const [x, z] = CHIPPY.at(u, 4.62); benches.push({ x, z, a: Math.atan2(CHIPPY.n[0], CHIPPY.n[1]) }); addSeg(solidG, [x - CHIPPY.e[0] * .7, z - CHIPPY.e[1] * .7], [x + CHIPPY.e[0] * .7, z + CHIPPY.e[1] * .7], { h: .8, t: 'w', w: .1 }); } }
 function buildFree() {
   // the board on the pavement
   const ab = new T.Mesh(merge([[box(.62, .95, .04), '#20242a', [0, .5, .12], [-.22, 0, 0]], [box(.62, .95, .04), '#20242a', [0, .5, -.12], [.22, 0, 0]], [box(.44, .12, .02), '#ffd23f', [0, .74, .1], [-.22, 0, 0]], [box(.4, .05, .02), '#ffffff', [0, .56, .14], [-.22, 0, 0]], [box(.4, .05, .02), '#ffffff', [0, .44, .165], [-.22, 0, 0]]]), stdMat('refl=.05;')); const q = CHIPPY.at(-1.75, 4.75); ab.position.set(q[0], 0, q[1]); ab.rotation.y = Math.atan2(CHIPPY.n[0], CHIPPY.n[1]); ab.castShadow = true; scene.add(ab);

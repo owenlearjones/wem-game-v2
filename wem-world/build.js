@@ -21,6 +21,10 @@ const solidG = new Grid(16), buildG = new Grid(24), roadG = new Grid(24), waterG
 function segDist(x, z, s) { const dx = s.bx - s.ax, dz = s.bz - s.az, L = dx * dx + dz * dz || 1e-9, t = clamp(((x - s.ax) * dx + (z - s.az) * dz) / L, 0, 1); s.at = t; return hyp(x - s.ax - dx * t, z - s.az - dz * t); }
 function addSeg(g, a, b, o) { const s = Object.assign({ ax: a[0], az: a[1], bx: b[0], bz: b[1] }, o); g.add(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), s); return s; }
 
+function solidBox(x, z, a, hw, hd, h) { // four solid sides round an upright block, turned the same way as Mesher.box
+  const c = Math.cos(a), s = Math.sin(a), q = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([u, v]) => [x + u * c - v * s, z + u * s + v * c]); for (let i = 0; i < 4; i++) addSeg(solidG, q[i], q[(i + 1) % 4], { h, t: 'k', w: .02 }); if (Math.min(hw, hd) < .3) addSeg(solidG, [(q[0][0] + q[3][0]) / 2, (q[0][1] + q[3][1]) / 2], [(q[1][0] + q[2][0]) / 2, (q[1][1] + q[2][1]) / 2], { h, t: 'k', w: .02 });
+}
+
 // ---------- decoded data ----------
 const HW = [3.5, 3.1, 2.7, 2.4, 1.8, 1.4, .8, 2.3]; // half widths by road class
 const roads = W.r.map(([c, n, one, priv, p], i) => ({ i, c, name: n < 0 ? '' : W.n[n], one, priv, p: dec(p) }));
